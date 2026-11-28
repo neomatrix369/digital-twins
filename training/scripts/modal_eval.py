@@ -38,7 +38,9 @@ PACK = Path(os.environ.get("RC_PACK", REPO.parent / "contestant-pack")).resolve(
 VOL_PATH = "/vol"
 LEROBOT_VERSION = "0.7.0"
 BACKBONE = "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
-GPU = os.environ.get("RC_EVAL_GPU", "L40S")
+GPU = [g.strip() for g in os.environ.get("RC_EVAL_GPU", "L40S").split(",")]  # a list = fallback order
+GPU = GPU[0] if len(GPU) == 1 else GPU
+MODAL_ENV = os.environ.get("MODAL_ENVIRONMENT", "digital-twins")  # our outpost: run with modal run -e digital-twins
 IGNORE = ["**/__pycache__", "**/*.pyc"]
 
 image = (
@@ -66,8 +68,8 @@ image = (
 )
 
 app = modal.App("reality-check-eval", image=image)
-volume = modal.Volume.from_name("reality-check", create_if_missing=True)
-hf_secret = modal.Secret.from_name("huggingface")
+volume = modal.Volume.from_name("reality-check", create_if_missing=True, environment_name=MODAL_ENV)
+hf_secret = modal.Secret.from_name("dt-hf-token", environment_name=MODAL_ENV)
 
 
 def _wait_http(url: str, ok, timeout: float, proc: subprocess.Popen, name: str) -> None:
@@ -128,6 +130,7 @@ def evaluate(
     max_steps: int = 0,         # 0 = full 1,200-step attempts
     video_every: int = 2,       # keep camera images every N steps for the videos
     name: str = "",
+    entry_point: str = "",      # e.g. policy.rc_smolvla:RCSmolVLA; default = manifest.json (the submitted policy)
 ):
     from huggingface_hub import snapshot_download
 
@@ -158,7 +161,7 @@ def evaluate(
                   "RC_ACTIONS_PER_CALL": str(actions_per_call),
                   "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}   # judging is offline: so are we
     policy = subprocess.Popen([sys.executable, "-m", "rc_sdk", "--manifest", "manifest.json",
-                               "--policy", json.loads(Path("/submission/manifest.json").read_text())["entry_point"]],
+                               "--policy", entry_point or json.loads(Path("/submission/manifest.json").read_text())["entry_point"]],
                               cwd="/submission", env=policy_env, stdout=open(policy_log, "w"), stderr=subprocess.STDOUT)
     try:
         _wait_http("http://127.0.0.1:8090/tasks", lambda r: r.status_code == 200, 600, engine, "engine")
