@@ -29,7 +29,7 @@ Timing is fine: ~0.2 s per call, ~23 s of the 60 s `/act` budget per attempt.
 |---|---|
 | **Emilija** (+ Claude) | Training, sim testing, Hugging Face upload, submissions. Next: stage 3 = real + sim data, as soon as the sim data exists |
 | **Devin** | A scripted demo generator in the organisers' sim, in the **same format** as the organisers' data. First set `digital-twins-rc/rc-sim-demos-tray`: 33 episodes, 87% success, but built on the **older GitHub engine** (wrist view rotated 157.5°), so **don't train on it**. Regenerating with the newest pack → `digital-twins-rc/rc-sim-demos-tray-v2` |
-| **Teammate** | Researching the optimal policy file; trying approach 2 (from the Digital Twins channel); finding the minimal set of resources to generate the dataset. **Please sync with Devin's sim-data work so we don't build it twice** |
+| **Salvina** (+ Devin) | A second, non-learned policy: classical perception + IK, on branch `salvina/ik-perception`. Step 1 done: `policy/perception.py` finds the target part in 31/32 public sim episodes (~1.5 cm error, ~45 ms). Next: IK + pick-and-place for `bolt_to_tray`, then a practice run. Also researching the policy file, approach 2 (Digital Twins channel) and the minimal resources for sim data, synced with Devin's generator |
 
 ## Next
 1. Devin's tray **v2** → **stage 3** (real + sim) → sim test. Ready and tested (merge → train on the merged set):
