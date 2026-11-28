@@ -124,7 +124,7 @@ def capsule_clearance(q: np.ndarray, margin: float = 0.005) -> float:
     return lo
 
 
-def pad_fixture_clearance(pose: np.ndarray, fixture: tuple, opening: float) -> float:
+def pad_fixture_clearance(pose: np.ndarray, fixture: tuple, opening: float | np.ndarray) -> float:
     """Approximate pad capsule clearance from the oriented fixture footprint box."""
     xy, yaw, half = fixture
     c, s = math.cos(yaw), math.sin(yaw)
@@ -132,16 +132,15 @@ def pad_fixture_clearance(pose: np.ndarray, fixture: tuple, opening: float) -> f
     centre = np.array([xy[0], xy[1], TABLE_Z + 0.115 / 2])
     extent = np.array([half[0], half[1], 0.115 / 2])
     # The pad faces are 27 x 65 mm (2f140.xml); model each as a capsule.
-    radius = math.hypot(0.0135, 0.00375) + 0.0025
-    spacing = 0.00375 + 0.07 * float(np.clip(opening, 0.0, 1.0))
-    least = math.inf
-    for sign in (-1, 1):
-        for z in np.linspace(0.043, 0.108, 14):
-            point = pose[:3, 3] + pose[:3, :3] @ np.array([0.0, sign * spacing, z])
-            d = np.abs(rot @ (point - centre)) - extent
-            signed = np.linalg.norm(np.maximum(d, 0.0)) + min(float(np.max(d)), 0.0)
-            least = min(least, float(signed) - radius)
-    return least
+    radius = math.hypot(0.0135, 0.00375) + 0.005
+    spacing = 0.00375 + 0.07 * np.clip(np.asarray(opening, float).reshape(-1), 0, 1)
+    y = np.repeat(np.concatenate([-spacing, spacing]), 14)
+    z = np.tile(np.linspace(0.043, 0.108, 14), 2 * len(spacing))
+    local = np.column_stack((np.zeros(len(y)), y, z))
+    points = local @ pose[:3, :3].T + pose[:3, 3]
+    d = np.abs((points - centre) @ rot.T) - extent
+    signed = np.linalg.norm(np.maximum(d, 0.0), axis=1) + np.minimum(np.max(d, axis=1), 0.0)
+    return float(np.min(signed)) - radius
 
 
 def _pose_err(T_cur: np.ndarray, T_des: np.ndarray) -> np.ndarray:
@@ -173,7 +172,7 @@ def target_pose(pos: np.ndarray, approach: np.ndarray, grip_dir: np.ndarray) -> 
 def ik(q0: np.ndarray, T_des: np.ndarray, iters: int = 200, tol: float = 1e-4,
        damping: float = 0.02, step: float = 0.4,
        clearance_margin: float = 0.005, fixture: tuple | None = None,
-       opening: float = 1.0) -> np.ndarray | None:
+       opening: float = 1.0, diagnostics: dict | None = None) -> np.ndarray | None:
     """Damped least squares IK seeded at q0 (stays on that branch). Numerical Jacobian.
     Returns a joint vector in limits passing the capsule clearance check, or None."""
     q = np.clip(np.asarray(q0, float), JOINT_LO, JOINT_HI).copy()
@@ -192,9 +191,22 @@ def ik(q0: np.ndarray, T_des: np.ndarray, iters: int = 200, tol: float = 1e-4,
         if n > step:
             dq *= step / n
         q = np.clip(q + dq, JOINT_LO, JOINT_HI)
-    e = _pose_err(fk_gripper(q), T_des)
+    actual = fk_gripper(q)
+    e = _pose_err(actual, T_des)
+    if diagnostics is not None:
+        relative = actual[:3, :3].T @ T_des[:3, :3]
+        diagnostics.update(position_error_m=float(np.linalg.norm(e[:3])),
+                           orientation_error_deg=math.degrees(math.acos(
+                               float(np.clip((np.trace(relative) - 1) / 2, -1, 1)))),
+                           pad_clearance_m=None if fixture is None else
+                           pad_fixture_clearance(actual, fixture, opening))
     if np.linalg.norm(e[:3]) > 0.005 or np.linalg.norm(e[3:]) > 0.08:
         return None
+    if fixture is not None:
+        relative = actual[:3, :3].T @ T_des[:3, :3]
+        angle = math.acos(float(np.clip((np.trace(relative) - 1) / 2, -1, 1)))
+        if angle > 0.08:
+            return None
     if capsule_clearance(q) < clearance_margin:
         return None
     if fixture is not None and pad_fixture_clearance(fk_gripper(q), fixture, opening) < 0:
