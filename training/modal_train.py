@@ -9,6 +9,11 @@ Staged training (each stage continues from the previous one's last checkpoint, s
     modal run --detach modal_train.py::train --tag stage1 --steps 1500 --save-freq 500
     modal run --detach modal_train.py::train --tag stage2 --steps 3000 --init-from stage1
 
+Real + sim data (this LeRobot version trains on ONE dataset, so merge first, on the Modal Volume):
+    modal run modal_train.py::merge_data --name rc-mix-v1 \
+        --sources "w3joe/reality-check-dataset@v3.0,digital-twins-rc/rc-sim-demos-tray-v2@v3.0"
+    modal run --detach modal_train.py::train --tag stage3 --steps 3000 --init-from stage2 --mix rc-mix-v1
+
 What it trains:
     dataset  w3joe/reality-check-dataset @ v3.0 (90 real UR12e episodes, 20 Hz, cameras left/right/wrist)
     model    lerobot/smolvla_base, with LeRobot 0.7.0 (the same version as the judging image)
@@ -85,6 +90,66 @@ def inspect_data():
     volume.commit()
 
 
+def _mix_root(name: str) -> str:
+    return f"{VOL_PATH}/datasets/{name}"
+
+
+def _dataset_args(mix: str) -> list[str]:
+    """The organisers' real dataset from the Hub by default; a merged dataset from the Volume with --mix."""
+    if not mix:
+        return [f"--dataset.repo_id={DATASET}", f"--dataset.revision={DATASET_REVISION}"]
+    root = _mix_root(mix)
+    if not Path(root, "meta", "info.json").is_file():
+        raise FileNotFoundError(f"no merged dataset at {root}: run merge_data --name {mix} first")
+    print(f"Training on merged dataset {root}", flush=True)
+    return [f"--dataset.repo_id=digital-twins-rc/{mix}", f"--dataset.root={root}"]
+
+
+@app.function(volumes={VOL_PATH: volume}, secrets=[hf_secret], timeout=2 * 60 * 60, cpu=8.0, memory=32768)
+def merge_data(name: str, sources: str, push: bool = False):
+    """Merge LeRobot datasets into ONE (this LeRobot version can't train on several at once).
+
+    sources: comma-separated "repo_id@revision" (revision optional), e.g.
+        "w3joe/reality-check-dataset@v3.0,digital-twins-rc/rc-sim-demos-tray-v2@v3.0"
+    The result goes on the Volume under datasets/<name> (train with --mix <name>). With --push it is also
+    uploaded as a PRIVATE dataset digital-twins-rc/<name>, so the team can inspect it.
+    """
+    import shutil
+
+    from lerobot.datasets.dataset_tools import merge_datasets
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+    datasets = []
+    for src in [x.strip() for x in sources.split(",") if x.strip()]:
+        repo_id, _, revision = src.partition("@")
+        ds = LeRobotDataset(repo_id, revision=revision or None)
+        print(f"  {src}: {ds.num_episodes} episodes, {ds.num_frames} frames, fps {ds.fps}", flush=True)
+        datasets.append(ds)
+    ref = datasets[0].meta
+    for ds in datasets[1:]:
+        if ds.fps != ref.fps or ds.meta.robot_type != ref.robot_type:
+            raise ValueError(f"{ds.repo_id}: fps/robot_type differ from {ref.repo_id}")
+        a = {k: (v["dtype"], tuple(v["shape"])) for k, v in ds.meta.features.items()}
+        b = {k: (v["dtype"], tuple(v["shape"])) for k, v in ref.features.items()}
+        if a != b:
+            raise ValueError(f"{ds.repo_id}: features differ: {set(a.items()) ^ set(b.items())}")
+
+    out = Path(_mix_root(name))
+    if out.exists():
+        shutil.rmtree(out)
+    merged = merge_datasets(datasets, output_repo_id=f"digital-twins-rc/{name}", output_dir=out)
+    print(f"Merged {name}: {merged.meta.total_episodes} episodes, {merged.meta.total_frames} frames, "
+          f"{merged.meta.total_tasks} instructions -> {out}", flush=True)
+    volume.commit()
+
+    check = LeRobotDataset(f"digital-twins-rc/{name}", root=out)  # reload from disk, decode one frame
+    sample = check[check.num_frames // 2]
+    print("reload ok; sample:", {k: tuple(v.shape) for k, v in sample.items() if hasattr(v, "shape")}, "|", sample["task"])
+    if push:
+        check.push_to_hub(private=True)
+        print(f"Pushed (private): https://huggingface.co/datasets/digital-twins-rc/{name}")
+
+
 @app.function(
     gpu=GPU, cpu=8.0, memory=32768,
     volumes={VOL_PATH: volume}, secrets=[hf_secret], timeout=6 * 60 * 60,
@@ -98,6 +163,7 @@ def train(
     warmup_steps: int = 200,
     augment: bool = True,
     init_from: str = "",          # tag of an earlier run: start from its last checkpoint instead of smolvla_base
+    mix: str = "",                # name given to merge_data (e.g. rc-mix-v1): train on that merged dataset instead
 ):
     out_dir = f"{VOL_PATH}/train/{tag}"
     start = "lerobot/smolvla_base"
@@ -111,8 +177,7 @@ def train(
         f"--policy.path={start}",
         "--policy.push_to_hub=false",
         "--policy.device=cuda",
-        f"--dataset.repo_id={DATASET}",
-        f"--dataset.revision={DATASET_REVISION}",
+        *_dataset_args(mix),
         "--dataset.video_backend=torchcodec",
         # Colour/brightness/crop jitter: the data is real camera footage but judging renders in sim,
         # so anything that stops the model memorising exact pixels helps.
