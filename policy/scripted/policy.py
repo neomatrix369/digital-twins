@@ -34,6 +34,7 @@ except ImportError:  # pragma: no cover
 GRASP_Z = -0.0473      # gripperframe height (base frame) for lying bolts: measured from 258 successful sim demos
 GRASP_Z_WASHER = -0.054  # a 5 mm washer needs the pads lower (engine test: holds from -0.052 down)
 GRASP_Z_HIGH = -0.010  # retry height when the fingers were blocked (standing bolt: grasp near its top)
+SURVEY_RESYNC_HOLDS = 10   # holds of 4 steps (~2 s) at the survey pose before re-syncing the command
 CARRY_Z = 0.15         # transfers well above the fixture top (-0.072)
 RELEASE_Z = 0.02       # over the tray
 RELEASE_Z_SMALL_WASHER = 0.145
@@ -744,7 +745,25 @@ class ScriptedTray(Policy):
             else:
                 after_release = self.placed > 0 and self.goal is not None and self.goal["seat"] != "tray"
                 if not perception.view_settled(joints, perception.SURVEY_Q, after_release):
-                    self._hold(4); return
+                    # view_settled tolerates a small wrist roll after a release, but the engine's joint target can
+                    # drift further from our copy (self.cmd) when it clamps a step we sent (seen: wrist 3 stuck 0.18
+                    # rad off, constant, after a bolt insertion) and this wait then never ends. After ~2 s re-sync the
+                    # copy to the measured joints and send the move again; after two re-syncs survey from where the
+                    # arm is (the camera pose comes from the measured joints, so detection stays valid).
+                    if self.queue:
+                        self._hold(4); return
+                    self._survey_wait = getattr(self, "_survey_wait", 0) + 1
+                    if self._survey_wait % SURVEY_RESYNC_HOLDS:
+                        self._hold(4); return
+                    err = np.asarray(joints) - np.asarray(perception.SURVEY_Q)
+                    resyncs = self._survey_wait // SURVEY_RESYNC_HOLDS
+                    self._say(f"survey: arm stuck {np.abs(err).max():.3f} rad from the survey pose "
+                              f"(joint {int(np.abs(err).argmax()) + 1}); re-sync #{resyncs}")
+                    self.cmd = np.asarray(joints, float).copy()
+                    if resyncs <= 2:
+                        self._push(motion.joint_path(self.cmd, perception.SURVEY_Q), 1.0); self._hold(6, 1.0)
+                        return
+                self._survey_wait = 0
                 fallback.watch(self, obs)
                 rgb = _rgb(obs["images"]["wrist"])
                 dets = perception.detect_parts(rgb, joints)
@@ -845,8 +864,10 @@ class ScriptedTray(Policy):
                 self.phase = "done"; return
             if "tray" not in text.replace("nearer the tray", ""):
                 self._say(f"no fixture goal ({text[:60]!r})"); fallback.engage(self, obs, joints); return
-            if any(w.seat != "tray" or w.select in planner.SIZE_SELECTORS or w.size is not None
-                   for w in planner.parse_instruction(text)):
+            # A blind tray guess must not put a fixture goal's part in the tray (an extra part in a goal seat zeroes
+            # the attempt). For an all-tray task a wrong guess scores what giving up scores (0), so "the smaller
+            # bolt to the tray" still gets its word-matching guess (as in run #179: h11 s1 placed, 0 without it).
+            if any(w.seat != "tray" for w in planner.parse_instruction(text)):
                 self._say("tray fallback cannot confirm the requested part"); self.phase = "done"; return
             if self.todo is None or "planned" in self.todo:
                 self.todo = _kinds(text)[: len(self.todo)] if self.todo else _kinds(text)
