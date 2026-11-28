@@ -45,11 +45,16 @@ Excluded real episodes (0-based `episode_index`, as on the HF viewer): 33, 42 (n
 - **Corrector (leave-one-episode-out, real):** tray grasp height error 28.6 → 8.7 mm, angle 65° → 19°; nut height
   35.8 → 3.2 mm, angle 56° → 14°; tray ranker 60.9% → 69.6%. Bolt-hole: demo means only (no M16 demos).
 - **Sim, true part positions:** `bolt_to_tray` 16/16; nut → pocket 10/11 flat nuts (to ~1.5 mm); M16 → hole 0/6.
-- **Sim, camera perception:** see the latest `summary_*.json` under `$RC_WORK/ik-runs/`; earlier tray-only run was 5/16.
+- **Sim, camera perception (29 Nov, seeds 0–7, both tasks): 0/32 placements.** Without the corrector: tray mean
+  0.97, fixture mean 0.24 (nut plans fail IK/clearance at `lower` on 5/8). With the corrector: tray 0.00 (the arm
+  moves but grasps nothing on 7/8: the real-trained ranker/corrector does not transfer to sim detections), fixture
+  0.27. Before the real-image perception rework the tray-only run was 5/16, so that rework regressed sim ranking
+  (its sim check only measured position matching). Not a submission candidate yet.
 
 ## Open problems (next steps, roughly in value order)
-1. **Camera-perception gap.** Re-measure both tasks with and without the corrector; most lost points are wrong-part
-   or missed detections, not motion.
+1. **Camera-perception gap (blocking).** True positions place 16/16 tray, cameras 0/8. Compare
+   `policy/perception.py` as of `6a60e68` (sim-tuned) and now the real-image rework on sim ranking (target in top-1/top-3),
+   and check the corrector's grasp offsets on sim detections. Remember the owner's rule: no tuning on sim data.
 2. **M16 → hole: 0/6.** At the demos' 43° tilt every approach to a leaning M16 is rejected by the pad-vs-fixture check
    (−1 to −12 mm). Lying M16s (10/16 seeds) and nuts standing on an edge (5/16) are not attempted.
 3. **Decoy safety:** the M24 bolt in any hole zeroes the episode. The bolt is placed only with a clear size gap
