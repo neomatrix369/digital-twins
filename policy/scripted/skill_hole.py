@@ -43,6 +43,17 @@ BOLTS = {
     "bore_m24": dict(length=0.07, head=0.015, af=0.036, d=0.024),
     "bore_m30": dict(length=0.10, head=0.0187, af=0.046, d=0.030),
 }
+
+
+def _max_len(bore: str) -> float:
+    """Longest detected length still taken for this bore's bolt when re-finding it: halfway to the next bigger
+    bolt's total length (M16 0.060 / M24 0.085 / M30 0.119 m incl. head; detected M16 0.053-0.068, M24 decoy
+    0.082-0.085). The biggest bore has no bigger bolt to confuse."""
+    tot = sorted((b["length"] + b["head"], k) for k, b in BOLTS.items())
+    for (t, k), (t_next, _) in zip(tot, tot[1:]):
+        if k == bore:
+            return 0.5 * (t + t_next)
+    return float("inf")
 BLOCK_TOP_Z = -0.072
 
 
@@ -753,6 +764,18 @@ class HoleRun:
             self.state = "resurvey"; return
         self.p.phase = "survey"; self.p.skill = None
 
+    def _not_bigger(self, near: list[dict]) -> list[dict]:
+        """Re-finding our bolt after it moved: never take a clearly longer one (the goal's decoy is the next size up;
+        taking it puts a decoy in a seat, which zeroes the attempt)."""
+        if not getattr(self, "trust_seat", False):
+            return near
+        cap = _max_len(self.bore)
+        keep = [d for d in near if d["length"] <= cap]
+        if len(keep) < len(near):
+            self.say(f"re-find: skipping {len(near) - len(keep)} longer bolt(s) (> {cap * 1000:.0f} mm) near the "
+                     f"spot: not the {self.bore[-3:]} bolt")
+        return keep
+
     def _laid(self) -> int:
         k = getattr(self.p, "_hole_laid", None)
         return k[1] if k and k[0] == self.p.episode else 0
@@ -798,6 +821,7 @@ class HoleRun:
             self.p._hold(3); return
         dets = perception.detect_parts(_rgb(obs), joints, local=True)
         near = self._lay_candidates(dets, 0.10)
+        near = self._not_bigger(near)
         if not near:
             self.say(f"laid bolt not in the close-up at {np.round(self.lay_xy, 3).tolist()}; trying the survey")
             self.p._push(motion.joint_path(self.p._last_q(), perception.SURVEY_Q), 1.0); self.p._hold(6, 1.0)
@@ -820,6 +844,7 @@ class HoleRun:
             self.p._hold(3); return
         dets = perception.detect_parts(_rgb(obs), joints)
         near = self._lay_candidates(dets, 0.12)
+        near = self._not_bigger(near)
         if not near:
             self._back_to_survey(f"laid bolt not found near {np.round(self.lay_xy, 3).tolist()}; surveying again"); return
         self.det = dict(min(near, key=lambda d: math.dist(d["xy"], self.lay_xy)))
