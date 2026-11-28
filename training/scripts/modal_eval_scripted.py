@@ -23,12 +23,16 @@ import modal
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, "/policy/training/scripts")  # in the container (newer Modal clients no longer auto-mount local modules)
 import scripted_eval as se  # noqa: E402
 
 CACHE = Path.home() / ".cache" / "rc_scripted_eval"
 _REF = os.environ.get("RC_EVAL_REF", "")
-POLICY = Path(os.environ.get("RC_EVAL_REPO") or (se.checkout(_REF, CACHE) if _REF else se.REPO)).resolve()
-ENGINE = Path(os.environ.get("RC_EVAL_ENGINE") or se.default_engine(POLICY, CACHE)).resolve()
+if modal.is_local():
+    POLICY = Path(os.environ.get("RC_EVAL_REPO") or (se.checkout(_REF, CACHE) if _REF else se.REPO)).resolve()
+    ENGINE = Path(os.environ.get("RC_EVAL_ENGINE") or se.default_engine(POLICY, CACHE)).resolve()
+else:  # inside the container: the image already holds both (building the engine needs git + the cache)
+    POLICY, ENGINE = Path("/policy"), Path("/engine")
 IGNORE = ["**/.git", "**/.git/**", "**/.venv/**", "**/__pycache__/**", "eval/runs/**", "training/data/**",
           "**/*.mp4", "**/*.parquet", "**/*.safetensors"]
 
