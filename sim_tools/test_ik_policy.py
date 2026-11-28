@@ -114,6 +114,16 @@ class IKPolicyTest(unittest.TestCase):
                 self.assertAlmostEqual(plan.tip_z, expected)
                 self.assertEqual(plan.tip_z_clamped, clamped)
 
+    def test_thin_close_never_targets_below_safe_table_height(self):
+        plan = PickPlan(np.zeros(2), 0.0, kin.TABLE_Z + 0.002, np.zeros(3), thin=True)
+        plan.phase = "close"
+        actions = [{"values": [0.] * 6, "gripper": 0.0}]
+        with patch.object(plan, "_move", return_value=(actions, np.zeros(6))) as move:
+            plan.next_segment(np.zeros(6), 0.7)
+            pose = move.call_args.args[1]
+            self.assertGreaterEqual(pose[2, 3] - 0.108, kin.TABLE_Z + 0.002 - 1e-12)
+            self.assertTrue(plan.close_tip_z_clamped)
+
     def test_waypoint_sweep_rejects_intermediate_pad_collision(self):
         fixture = (np.zeros(2), 0.0, (0.01, 0.01))
         plan = PickPlan(np.array([0.0, 0.0]), 0.0, kin.TABLE_Z + 0.03,

@@ -297,6 +297,7 @@ def run_episode(env: TabletopEnv, seed: int, policy, record: bool,
             "phases": phases, "peak_contacts": peak_contacts,
             "grasped_parts": sorted(grasped), "bolt_tip_in_bore": tip_in_bore,
             "grasp_height_clamps": policy._grasp_clamps,
+            "close_height_clamps": policy._close_clamps,
             "pad_fixture_contacts": fixture_contacts,
             "bolt_final_descent_max_tracking_error_m": max_tracking_error}
 
@@ -378,6 +379,7 @@ def main() -> None:
           f"{np.mean([r['score'] for r in rows]):.2f}, "
           f"max TCP {max(r['tcp_force'] for r in rows)}N")
     print(f"grasp height clamps: {sum(r['grasp_height_clamps'] for r in rows)}")
+    print(f"thin-close height clamps: {sum(r['close_height_clamps'] for r in rows)}")
     if args.task == "bolt_and_nut_to_fixture" and args.oracle:
         for part, attemptable in (("nut", "flat"), ("small_bolt", "leaning")):
             if args.only and part != {"nut": "nut", "bolt": "small_bolt"}[args.only]:

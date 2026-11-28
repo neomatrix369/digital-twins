@@ -90,6 +90,7 @@ class PickPlan:
         self.tip_z_clamped = self.tip_z > float(tip_z)
         if self.tip_z_clamped:
             print(f"[rc] grasp height clamped from {float(tip_z):.4f} to {self.tip_z:.4f}", flush=True)
+        self.close_tip_z_clamped = False
         self.tray = np.asarray(tray, float)
         self.thin = thin
         self.dgrip = 0.70
@@ -220,7 +221,12 @@ class PickPlan:
                 # Close while pushing down a few mm: tips ride down the rim/table
                 # edge to pinch height. More than ~5 mm jams the tips into the
                 # table and the motor stalls.
-                pos = np.array([self.xy[0], self.xy[1], self.tip_z + TIP_OFFSET - 0.004])
+                close_tip_z = max(self.tip_z - 0.004, TABLE_Z + 0.002)
+                self.close_tip_z_clamped = close_tip_z > self.tip_z - 0.004
+                if self.close_tip_z_clamped:
+                    print(f"[rc] close height clamped from {self.tip_z - 0.004:.4f} "
+                          f"to {close_tip_z:.4f}", flush=True)
+                pos = np.array([self.xy[0], self.xy[1], close_tip_z + TIP_OFFSET])
                 mv = self._move(q_cur, kin.target_pose(pos, DOWN, gd), 0.02, 0.0)
                 if mv is not None:
                     acts, q2 = mv
@@ -313,6 +319,7 @@ class IKPolicy(Policy):
         self._settle_count = 0
         self._remaining: list[str] = []
         self._grasp_clamps = 0
+        self._close_clamps = 0
         self._active_phase = "hold"
         self._active_skill = ""
 
@@ -416,6 +423,8 @@ class IKPolicy(Policy):
         self._active_skill = self._plan.skill
         seg = self._plan.next_segment(self._q_tgt, self._grip, proprio.get("gripper"),
                                       proprio.get("joint_pos"))
+        if prev_phase == "close" and self._plan.close_tip_z_clamped:
+            self._close_clamps += 1
         if seg is None:
             self._fail = f"ik_or_clearance_{prev_phase}"
             print(f"[rc] skip {self._plan.skill}: {self._fail} {self._plan.failure_detail}", flush=True)
