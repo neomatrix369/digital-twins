@@ -14,12 +14,15 @@ Real + sim data (this LeRobot version trains on ONE dataset, so merge first, on 
         --sources "w3joe/reality-check-dataset@v3.0,digital-twins-rc/rc-sim-demos-tray-v2@v3.0"
     modal run --detach modal_train.py::train --tag stage3 --steps 3000 --init-from stage2 --mix rc-mix-v1
 
+Leave out bad episodes (0-based episode_index, as on the HF visualizer; in a merged set the organisers' 90 come first, 0-89):
+    modal run --detach modal_train.py::train --tag clean1 --exclude 33,42,46,48,51,56,66,88
+
 What it trains:
     dataset  w3joe/reality-check-dataset @ v3.0 (90 real UR12e episodes, 20 Hz, cameras left/right/wrist)
     model    lerobot/smolvla_base, with LeRobot 0.7.0 (the same version as the judging image)
     action   7 numbers: the NEXT ABSOLUTE joint angles (6) + the gripper command, as the dataset stores them.
              Our policy wrapper turns them into joint deltas at inference (target minus current target, clipped
-             to 0.05 rad), so the dataset doesn't need converting first.
+             to 0.05 rad), so the dataset doesn't need converting first. Each chunk starts from measured joints.
 
 Checkpoints land on the Modal Volume "reality-check" under train/<tag>/checkpoints/<step>/pretrained_model.
 """
@@ -151,7 +154,7 @@ def merge_data(name: str, sources: str, push: bool = False):
 
 
 @app.function(
-    gpu=GPU, cpu=8.0, memory=32768,
+    gpu=GPU, cpu=float(os.environ.get("RC_CPU", "8")), memory=int(os.environ.get("RC_MEM", "32768")),
     volumes={VOL_PATH: volume}, secrets=[hf_secret], timeout=6 * 60 * 60,
 )
 def train(
@@ -164,6 +167,8 @@ def train(
     augment: bool = True,
     init_from: str = "",          # tag of an earlier run: start from its last checkpoint instead of smolvla_base
     mix: str = "",                # name given to merge_data (e.g. rc-mix-v1): train on that merged dataset instead
+    exclude: str = "",            # episodes to leave out, 0-based episode_index as on the HF visualizer, e.g. "33,42,66"
+    workers: int = 6,             # video-decoding workers; raise with RC_CPU (e.g. RC_CPU=16 -> --workers 12) when data_s ~ updt_s
 ):
     out_dir = f"{VOL_PATH}/train/{tag}"
     start = "lerobot/smolvla_base"
@@ -179,6 +184,7 @@ def train(
         "--policy.device=cuda",
         *_dataset_args(mix),
         "--dataset.video_backend=torchcodec",
+        *([f"--dataset.exclude_episodes=[{','.join(str(int(x)) for x in exclude.split(','))}]"] if exclude else []),
         # Colour/brightness/crop jitter: the data is real camera footage but judging renders in sim,
         # so anything that stops the model memorising exact pixels helps.
         f"--dataset.image_transforms.enable={'true' if augment else 'false'}",
@@ -189,7 +195,7 @@ def train(
         f"--log_freq={log_freq}",
         f"--policy.scheduler_warmup_steps={warmup_steps}",
         f"--policy.scheduler_decay_steps={steps}",   # the default (30k) never decays on a short run
-        "--num_workers=6",
+        f"--num_workers={workers}",
         "--seed=1000",
         f"--output_dir={out_dir}",
         f"--job_name={tag}",

@@ -29,7 +29,9 @@ from pathlib import Path
 import modal
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
+# Locally this file is training/scripts/modal_eval.py, so the repo is two levels up. Inside the Modal container it is
+# /root/modal_eval.py, which has no second parent: fall back to HERE (local-dir mounts aren't read there anyway).
+REPO = HERE.parents[1] if len(HERE.parents) > 1 else HERE
 PACK = Path(os.environ.get("RC_PACK", REPO.parent / "contestant-pack")).resolve()
 VOL_PATH = "/vol"
 LEROBOT_VERSION = "0.7.0"

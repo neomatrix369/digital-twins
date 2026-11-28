@@ -81,8 +81,9 @@ or a chunk of 1–16 of those:
 - At step 0 the target is `HOME_Q = [-2.932028, -1.278959, -2.076159, -1.365526, 1.570474, 0.615173307]`. This is the
   value in the newer zip pack; the older GitHub version had `[-0.2055, -1.1091, ...]`, so **read it from the pack's
   `starter/scripts/selftest.py` / `docs/api.md` rather than hard-coding it**. The zip pack also clocks the whole tool
-  assembly by 7π/8 about the flange (`TOOL_MOUNT_YAW` in `engine/rc_engine/embodiment.py`). A policy can track the target
-  exactly by summing its own clamped increments. `joint_pos` lags the target (0.1 s servo lookahead, plus contact).
+  assembly by 7π/8 about the flange (`TOOL_MOUNT_YAW` in `engine/rc_engine/embodiment.py`). Summing sent increments is exact
+  only if the runner applies each one unchanged. Our wrapper instead rebases each chunk on `joint_pos`, which can lag
+  the target (0.1 s servo lookahead, plus contact); validate this trade-off in practice.
 - **`gripper` is an absolute target in [0, 1], 1 = open.** It isn't summed.
 - A malformed response becomes a held step (zero delta, previous gripper).
 
