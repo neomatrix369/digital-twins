@@ -14,9 +14,11 @@ class RCSmolVLATest(unittest.TestCase):
     def setUp(self):
         # These tests cover chunking / re-planning / validation logic, so the safety layer is switched off here;
         # SafetyLayerTest below covers it.
-        unsafe = patch("policy.rc_smolvla.limit_step", side_effect=lambda q, d: (np.asarray(d, dtype=float), True))
-        unsafe.start()
-        self.addCleanup(unsafe.stop)
+        for name, fake in (("limit_step", lambda q, d: (np.asarray(d, dtype=float), True)),
+                           ("limit_gap", lambda t, d, m, k: np.asarray(d, dtype=float))):
+            unsafe = patch(f"policy.rc_smolvla.{name}", side_effect=fake)
+            unsafe.start()
+            self.addCleanup(unsafe.stop)
         with patch.dict(os.environ, {"RC_ACTIONS_PER_CALL": "10"}):
             self.policy = RCSmolVLA()
         self.policy.policy = Mock()
@@ -31,7 +33,7 @@ class RCSmolVLATest(unittest.TestCase):
         obs["proprio"].update(joint_pos=[0.0] * 6, gripper=0.4)
         return obs
 
-    def test_replans_from_latest_measured_joints_and_memoizes_retries(self):
+    def test_plans_from_commanded_target_and_memoizes_retries(self):
         self.predict([[0.06] * 6 + [0.5], [0.06] * 6 + [0.5]])
         obs = self.observation()
         actions = self.policy.act(obs)["actions"]
@@ -41,9 +43,9 @@ class RCSmolVLATest(unittest.TestCase):
         self.policy.policy.predict_action_chunk.assert_called_once()
 
         obs = self.observation(step=2)
-        obs["proprio"]["joint_pos"] = [0.02] * 6
+        obs["proprio"]["joint_pos"] = [0.02] * 6   # the arm lags; the commanded target is already at 0.06
         actions = self.policy.act(obs)["actions"]
-        np.testing.assert_allclose(actions[0]["values"], [0.04] * 6)
+        np.testing.assert_allclose(actions[0]["values"], [0.0] * 6, atol=1e-8)  # no double-counting of the lag
         self.policy.policy.reset.assert_called_once()
         self.policy.act(self.observation(episode_id="new"))
         self.assertEqual(self.policy.policy.reset.call_count, 2)
@@ -129,3 +131,11 @@ class SafetyLayerTest(unittest.TestCase):
             nxt = target + np.array(action["values"])
             self.assertLessEqual(np.linalg.norm(self.s.flange(nxt) - self.s.flange(target)) / self.s.DT, 0.6)
             target = nxt
+
+    def test_gap_guard_stops_wind_up_against_contact(self):
+        measured = self.home.copy()
+        target = self.home.copy()
+        for k in range(40):                 # the arm stays stuck at `measured` while we keep asking to move
+            target = target + self.s.limit_gap(target, [0.05, 0.05, 0, 0, 0, 0], measured, 0)
+        gap = np.linalg.norm(self.s.flange(target) - self.s.flange(measured))
+        self.assertLessEqual(gap, self.s.MAX_GAP + self.s.MAX_FLANGE_SPEED * self.s.DT + 1e-6)

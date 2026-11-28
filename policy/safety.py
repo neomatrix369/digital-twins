@@ -27,6 +27,7 @@ BOX_MARGIN = 0.03               # m
 J1_RANGE = (HOME_Q[0] - math.radians(90.0), HOME_Q[0] + math.radians(90.0))
 J3_RANGE = (math.radians(-160.0), math.radians(-30.0))
 JOINT_MARGIN = math.radians(3.0)
+MAX_GAP = 0.03                  # m: how far the commanded flange may run ahead of the measured one at a chunk start
 
 
 def _dh(theta: float, i: int) -> np.ndarray:
@@ -81,3 +82,21 @@ def limit_step(q, delta):
     if inside(q) and not inside(q + delta):  # never step from inside the limits to outside them
         return np.zeros(6), False
     return delta, True
+
+
+def limit_gap(target, delta, measured, k: int):
+    """Keep the commanded flange within MAX_GAP (+ the travel allowed in k+1 steps) of the measured flange.
+
+    When contact holds the arm back, the commanded target would otherwise keep moving ahead; the arm then snaps to
+    catch up once it slips free, which is what trips the 0.6 m/s stop (and it presses hard into the fixture).
+    Returns the step to send: delta itself, a shrunk delta, or a step back toward the measured joints."""
+    target = np.asarray(target, dtype=float)
+    delta = np.asarray(delta, dtype=float)
+    p_meas = flange(measured)
+    allowed = MAX_GAP + MAX_FLANGE_SPEED * DT * (k + 1)
+    for scale in (1.0, 0.5, 0.25, 0.0):
+        if np.linalg.norm(flange(target + scale * delta) - p_meas) <= allowed:
+            return scale * delta
+    back = np.clip(np.asarray(measured, dtype=float) - target, -0.05, 0.05)  # already too far ahead: pull back
+    back, _ = limit_step(target, back)
+    return back

@@ -34,9 +34,9 @@ from rc_sdk.contract import MAX_JOINT_DELTA
 from rc_sdk.policy import Policy
 
 try:  # the safety layer lives next to this file; works both as a package and with policy/ on sys.path
-    from .safety import limit_step
+    from .safety import limit_gap, limit_step
 except ImportError:  # pragma: no cover
-    from safety import limit_step
+    from safety import limit_gap, limit_step
 
 # Must match RENAME in training/scripts/modal_train.py: dataset camera -> SmolVLA slot.
 CAMERA_SLOTS = {
@@ -69,17 +69,21 @@ def _joint_delta(delta, gripper: float) -> dict:
     return {"type": "joint_delta", "values": [float(v) for v in delta], "gripper": gripper}
 
 
-def _make_chunk(predicted: np.ndarray, target: np.ndarray, limit: int) -> list[dict]:
+def _make_chunk(predicted: np.ndarray, target: np.ndarray, limit: int, measured=None) -> list[dict]:
+    """Turn predicted absolute joints into joint_delta steps from `target` (the commanded target). With `measured`,
+    the commanded flange is also kept close to the measured one (no wind-up against contact)."""
     if predicted.ndim == 3 and predicted.shape[0] == 1:
         predicted = predicted[0]
     if predicted.ndim != 2 or predicted.shape[1] != 7:
         return []
     actions = []
-    for row in predicted[:limit]:
+    for k, row in enumerate(predicted[:limit]):
         if not np.isfinite(row).all():
             break
         absolute = np.clip(row[:6], -JOINT_LIMITS, JOINT_LIMITS)
         delta = np.clip(absolute - target, -MAX_JOINT_DELTA, MAX_JOINT_DELTA)
+        if measured is not None:
+            delta = limit_gap(target, delta, measured, k)  # don't run ahead of an arm that contact holds back
         delta, ok = limit_step(target, delta)  # flange <= 0.45 m/s; never leave the safety box / J1, J3 ranges
         if not ok:
             break                              # end the chunk here; the next call re-plans from the measured joints
@@ -93,6 +97,7 @@ class RCSmolVLA(Policy):
         self.actions_per_call = _actions_per_call()
         self._episode = None
         self._gripper = 0.0
+        self._commanded: np.ndarray | None = None  # our copy of the runner's commanded joint target
         self._memo: tuple[Any, Any, dict[str, Any]] | None = None
 
     def load(self) -> None:
@@ -135,6 +140,7 @@ class RCSmolVLA(Policy):
         if episode_id != self._episode or step == 0:
             self._episode = episode_id
             self._gripper = 0.0
+            self._commanded = None
             self.policy.reset()
 
         t0 = time.time()
@@ -176,4 +182,9 @@ class RCSmolVLA(Policy):
         with torch.inference_mode():
             chunk = self.policy.predict_action_chunk(batch)       # [1, T, 7], normalised
             chunk = self.postprocess(chunk)                       # absolute joint angles + gripper
-        return _make_chunk(chunk.detach().float().cpu().numpy(), joints, self.actions_per_call)
+        # Plan from the commanded target (what the runner adds our deltas to), not the lagging measurement; at an
+        # episode start, or if our copy has drifted far from the arm, restart from the measured joints.
+        base = joints if self._commanded is None or np.abs(self._commanded - joints).max() > 0.3 else self._commanded
+        actions = _make_chunk(chunk.detach().float().cpu().numpy(), base.copy(), self.actions_per_call, measured=joints)
+        self._commanded = base + sum((np.asarray(a["values"]) for a in actions), np.zeros(6))
+        return actions
