@@ -26,11 +26,6 @@ from . import vlm_planner  # VLM goal planner hook: a no-op without /weights + G
 from . import goal_copy, perception_wide  # goal-copy / whole-table hook (emilija/goal-copy)
 
 try:
-    from twin import EMPTY_GRIPPER, plan_in_twin
-except Exception:  # optional twin setup can fail during import
-    plan_in_twin, EMPTY_GRIPPER = None, 0.09
-
-try:
     from ..safety import inside, limit_step
 except ImportError:  # pragma: no cover
     from policy.safety import inside, limit_step
@@ -52,6 +47,7 @@ GOAL_COPY = True       # goal-copy hook: goal_copy.goal_targets when the planner
 VERIFY_LOOKS = 0       # goal-copy hook: verify looks from home after the plan runs out. Off: fallback.py's review
                        # owns "done" (seat check + retry rounds); set 1-2 to run ours after its final round
 VERIFY_BEFORE_STEP = 880   # only while this many of the 1200 steps are not yet used
+UNROTATED_MOUNT_OFFSET = 7 * math.pi / 8
 
 
 def _rgb(b64: str) -> np.ndarray:
@@ -66,6 +62,18 @@ def _wrap(a: float) -> float:
 def _tool_yaw(q) -> float:
     R = geom.gripperframe(q)[:3, :3]
     return math.atan2(R[1, 1], R[0, 1])     # heading of the finger-open axis (y)
+
+
+def _mount_offset(q, ee_quat) -> float:
+    """Recognise the published tool mount using the measured palm orientation (wxyz)."""
+    if ee_quat is None:
+        return 0.0
+    w, x, y, z = ee_quat
+    finger_axis = np.array([2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)])
+    local = geom.gripperframe(q)[:3, :3].T @ finger_axis
+    if abs(local[2]) < 0.05 and abs(_wrap(math.atan2(-local[0], local[1]) + UNROTATED_MOUNT_OFFSET)) < 0.05:
+        return UNROTATED_MOUNT_OFFSET
+    return 0.0
 
 
 def _near(yaw: float, ref: float) -> float:
@@ -94,26 +102,6 @@ def _is_nut(d):
 def _is_bolt(d):
     return d["hole"] <= 0.05 and (d["length"] > 0.05 or d["length"] > 1.5 * d["width"])
 
-
-def fixture_parts(dets: list[dict]) -> list[dict] | None:
-    """Label survey detections for the twin: shorter bolt = M16x50 target, longer = decoy, hex with a hole = M30 nut."""
-    bolts = sorted([d for d in dets if _is_bolt(d)], key=lambda d: d["length"])
-    nuts = sorted([d for d in dets if _is_nut(d) or (d["hole"] < 0.03 and 0.03 < d["length"] < 0.07 and d not in bolts)],
-                  key=lambda d: d["length"])
-    if not bolts or not nuts:
-        return None
-    small, nut = bolts[0], nuts[-1]
-    parts = [{"kind": "bolt_m16x50", "xy": small["xy"], "yaw": small["head_yaw"], "state": "unknown"},
-             {"kind": "nut_m30", "xy": nut["xy"], "yaw": nut["flat_yaw"] if nut["hole"] >= 0.03 else nut["axis_yaw"],
-              "state": "lying" if nut["hole"] >= 0.03 else "standing"}]
-    if len(bolts) > 1:
-        big = bolts[-1]
-        parts.append({"kind": "bolt_m30x100" if big["length"] > 0.10 else "bolt_m24x70", "xy": big["xy"], "yaw": big["head_yaw"], "state": "unknown"})
-    else:   # the twin needs a decoy: put a stand-in far from everything (it only has to avoid it)
-        parts.append({"kind": "bolt_m24x70", "xy": [0.42, -0.50], "yaw": 0.0, "state": "lying"})
-    used = {id(small), id(nut), id(bolts[-1])}
-    parts += [{"kind": "clutter", "xy": d["xy"], "yaw": d["axis_yaw"], "state": "lying"} for d in dets if id(d) not in used][:3]
-    return parts
 
 
 SIZE_WORDS = ("smaller", "shorter", "smallest", "shortest", "small ", "larger", "longer", "largest", "longest",
@@ -170,16 +158,19 @@ class ScriptedTray(Policy):
         self.episode = episode
         self.queue: deque = deque()
         self.cmd: np.ndarray | None = None
+        self.mount_offset = 0.0
         self.gripper = 1.0
+        self.sent_gripper = 1.0
         self.phase = "start"
         self.fixture = None
         self.target = None
         self.attempts = 0
         self.blocked = False
+        self.leaning_pick = False
         self.todo = None
-        self.segments = []
         self.looks = []
         self.look_q = None
+        self.stack_views = set()
         self.refused = False
         self.cands = []
         self.measured = None
@@ -235,18 +226,28 @@ class ScriptedTray(Policy):
     def _last_q(self):
         return self.queue[-1][0] if self.queue else self.cmd
 
+    def _measured_joints(self, obs):
+        q = np.array(obs["proprio"]["joint_pos"], dtype=float)
+        # A constant wrist offset changes absolute targets only. Relative actions are unchanged.
+        q[5] -= self.mount_offset
+        return q
+
     def _emit(self) -> dict:
         actions = []
         while self.queue and len(actions) < CHUNK:
             q, g = self.queue.popleft()
             delta = np.clip(q - self.cmd, -0.05, 0.05)
             delta, ok = limit_step(self.cmd, delta)
-            if not ok:
+            wrist_limit = self.mount_offset and abs(self.cmd[5] + delta[5] + self.mount_offset) > 2 * math.pi
+            if not ok or wrist_limit:
                 self._say("safety layer refused a step; holding")
                 self.queue.clear()
                 self.refused = True
+                if self.mount_offset:
+                    self.gripper = self.sent_gripper
                 break
             self.cmd = self.cmd + delta
+            self.sent_gripper = g
             actions.append({"type": "joint_delta", "values": [float(v) for v in delta], "gripper": float(g)})
         if not actions:
             actions = [{"type": "joint_delta", "values": [0.0] * 6, "gripper": float(self.gripper)}]
@@ -254,6 +255,29 @@ class ScriptedTray(Policy):
 
     # ---------------------------------------------------------------- phases
     # ---------------------------------------------------------------- VLM goal planner hook (vlm_planner.py)
+    def _check_vlm_goals(self, text, proposed, rule_goals):
+        """Use the rule planner's verified assignment for size-qualified VLM picks."""
+        wants = planner.parse_instruction(text)
+        washer_stack = any(want.on == "washer" for want in wants)
+        size_kinds = {want.kind for want in wants
+                      if want.size is not None or want.select in planner.SIZE_SELECTORS}
+        excluded = planner.negated_kinds(text)
+        used_seats = {goal["seat"]: goal["kind"] for goal in self.done_goals if goal["seat"] not in ("tray", None)}
+        checked = []
+        for proposed_goal in proposed:
+            part, kind, seat = proposed_goal["part"], proposed_goal["kind"], proposed_goal["seat"]
+            through_washer = proposed_goal.get("on") == "washer" and used_seats.get(seat) == "washer"
+            if kind in excluded or (seat in used_seats and not through_washer) or fallback._stays(self, part):
+                return None
+            if washer_stack or "any" in size_kinds or kind in size_kinds:
+                verified = next((goal for goal in rule_goals if goal["kind"] == kind and goal["seat"] == seat
+                                 and math.dist(goal["part"]["xy"], part["xy"]) < 0.02), None)
+                if verified is None:
+                    return None
+                proposed_goal = verified
+            checked.append(proposed_goal)
+        return checked
+
     def _vlm_goals(self, obs, text, dets, goals):
         """At the first survey ask Qwen for the plan and keep it if vlm_planner.choose() prefers it (rule plan empty
         or contradicting the goal picture); later surveys re-attach the remaining VLM goals to fresh detections.
@@ -271,7 +295,11 @@ class ScriptedTray(Policy):
                 self.vlm_plan = list(chosen) if src == "vlm" else False
                 self._say(f"vlm hook: using the {src} plan: {planner.describe(chosen)}")
             if self.vlm_plan:
-                return vlm_planner.rematch(self.vlm_plan[self.placed:], planner._clean(dets, self.fixture))
+                remaining = vlm_planner.rematch(self.vlm_plan[self.placed:], planner._clean(dets, self.fixture))
+                checked = self._check_vlm_goals(text, remaining, goals)
+                if checked is not None:
+                    return checked
+                self.vlm_plan = False
         except Exception as exc:  # never break the episode
             self._say(f"vlm hook error: {exc!r}"); self.vlm_plan = False
         return goals
@@ -279,14 +307,26 @@ class ScriptedTray(Policy):
     def _plan_pick(self, joints) -> bool:
         t = self.target
         yaw0 = _tool_yaw(self._last_q())
+        x, y = t["xy"]
+        axis_yaw = t["axis_yaw"]
+        self.leaning_pick = (t.get("cut", False) and t["hole"] <= 0.05
+                             and t["length"] >= 0.104 and skill_hole.fixture_gap(self.fixture, t["xy"]) < 0.075)
+        if self.leaning_pick:
+            # For a bolt leaning against the fixture, project the head and shank at different heights.
+            camera, focal = geom.wrist_camera(joints), geom.focal("wrist")
+            ends = np.asarray([t["head_end"], t["tail_end"]])
+            uv, _ = geom.project(camera, focal, np.c_[ends, np.full(2, perception.TABLE_Z + 0.01)])
+            head = geom.to_plane(camera, focal, uv[:1], perception.TABLE_Z + 0.020)[0]
+            tail = geom.to_plane(camera, focal, uv[1:], perception.TABLE_Z + 0.110)[0]
+            axis_yaw = math.atan2(tail[1] - head[1], tail[0] - head[0])
+            x, y = geom.to_plane(camera, focal, [t["uv"]], perception.TABLE_Z + 0.045)[0, :2]
         if "hole" in t and t["hole"] > 0.15:      # washer: any heading
             yaw = _near(yaw0, yaw0)
         else:                                      # bolt: fingers across its long axis
-            yaw = _near(t["axis_yaw"] + math.pi / 2, yaw0)
+            yaw = _near(axis_yaw + math.pi / 2, yaw0)
         R = ik.rot_topdown(yaw)
-        x, y = t["xy"]
         z = GRASP_Z_WASHER if t["hole"] > 0.27 or (t["hole"] > 0.03 and t["length"] < 0.08) else GRASP_Z
-        if self.blocked:                           # last try never closed: something (a standing bolt) was in the way
+        if self.blocked or self.leaning_pick:      # keep clear of a standing or leaning bolt
             z = GRASP_Z_HIGH
         q = self._last_q()
         a = motion.move_to(q, [x, y, CARRY_Z], R)
@@ -343,7 +383,7 @@ class ScriptedTray(Policy):
     def _recover(self) -> bool:
         """A step was refused (it would have left the safety limits) in a skill or a close-up look: instead of
         holding there for the rest of the episode, go back to the survey pose and re-plan. False: not handled."""
-        if self.phase not in ("skill", "measure", "survey"):
+        if self.phase not in ("skill", "measure", "survey", "stack_look"):
             return False
         path = self._retreat_path()
         if path is None:
@@ -404,58 +444,103 @@ class ScriptedTray(Policy):
     # seat name -> skill(policy, goal, obs, joints); teammates register hole / pocket skills here
     SEAT_SKILLS: dict = skill_washer.register({**skill_pocket.SEAT_SKILLS, **{b: skill_hole.run for b in ("bore_m16", "bore_m24", "bore_m30")}})
 
-    TWIN_GOALS = {("bolt", "bore_m16"), ("nut", "hex_m30")}   # what the twin's fixture plan does (public task 2)
-
-    def _plan_seat(self, goal, obs, joints, text, goals=()) -> None:
-        """A hole / pocket goal: a registered skill for the seat, else the twin's fixture path - only when the plan is
-        the public fixture task's (the twin always inserts the shorter bolt and the M30 nut: elsewhere a decoy)."""
+    def _plan_seat(self, goal, obs, joints, goals=()) -> None:
+        """Dispatch a planner goal to its seat skill, with the fallback's retry state."""
         if (goal := fallback.next_goal(self, goal, goals)) is None:
             return
-        skill = self.SEAT_SKILLS.get(goal["seat"])
-        self.fb_goal = goal
+        skill = skill_hole.run if self._stand_tray(goal) else self.SEAT_SKILLS.get(goal["seat"])
+        self.goal = self.fb_goal = goal
         if skill is not None:
             if skill(self, goal, obs, joints) is not False:
                 return
             self._say(f"{goal['seat']} skill declined")
-        if plan_in_twin is not None and {(g["kind"], g["seat"]) for g in goals} <= self.TWIN_GOALS:
-            self._plan_fixture(obs, joints); return
         self._say(f"no skill for {goal['seat']}"); fallback.engage(self, obs, joints, goal)
 
-    def _plan_fixture(self, obs, joints) -> None:
-        dets = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
-        parts = fixture_parts(dets)
-        self._say(f"fixture task: {len(dets)} parts -> {[(p['kind'], [round(v, 3) for v in p['xy']], p['state']) for p in parts] if parts else None}")
-        if not parts:
-            self.phase = "done"; return
-        t0 = time.time()
-        plan = plan_in_twin("bolt_and_nut_to_fixture", self.fixture, parts, [float(v) for v in self.cmd], float(obs["proprio"]["gripper"]))
-        self._say(f"twin plan: {None if plan is None else len(plan)} steps in {time.time() - t0:.1f}s")
-        self.attempts += 1
-        if not plan:
-            self.phase = "done" if self.attempts >= 2 else "survey"
-            if self.phase == "survey":
-                self._hold(4)
-            return
-        # absolute targets; cut after every close block so the live gripper can be checked before lifting
-        q = self.cmd.copy(); seg = []; self.segments = []
-        prev_g, zeros = 1.0, 0
-        for delta, g in plan:
-            q = q + np.asarray(delta, float); seg.append((q.copy(), float(g)))
-            zeros = zeros + 1 if (g < 0.5 and not np.any(np.asarray(delta))) else 0
-            if prev_g >= 0.5 and g < 0.5:
-                zeros = 1 if not np.any(np.asarray(delta)) else 0
-            if g < 0.5 and zeros == 12:
-                self.segments.append(seg); seg = []
-            prev_g = g
-        if seg:
-            self.segments.append(seg)
-        self._next_segment()
-        self.phase = "twin"
+    @staticmethod
+    def _stand_tray(goal):
+        return (goal["seat"] == "tray" and goal["kind"] == "bolt" and goal.get("pose") == "standing"
+                and goal["part"]["length"] > 0.075)
 
-    def _next_segment(self) -> None:
-        for q, g in self.segments.pop(0):
-            self.queue.append((q, g))
-        self.gripper = self.queue[-1][1] if self.queue else self.gripper
+    def _try_stack_view(self, dets):
+        """Look into the survey's blind spot once per stack placement."""
+        if self.placed in self.stack_views:
+            return False
+        self.stack_views.add(self.placed)
+        path = motion.move_to(self._last_q(), [0.62, -0.16, 0.37], ik.rot_topdown(math.pi / 2))
+        if not path or not all(inside(q) for q in path):
+            return False
+        self.cands, self.look_q = dets, path[-1]
+        self._say("stack: searching from a second survey view")
+        self._push(path, 1.0); self._hold(6, 1.0)
+        self.phase = "stack_look"
+        return True
+
+    def _find_unplanned_small_bolt(self, text, obs, joints, dets):
+        """A tall M16 bolt can show only a short sliver next to the fixture."""
+        ev = self.evidence
+        if ev is None or self.fixture is None or ev.filled(planner.BORES) != ["bore_m16"]:
+            return None
+        wants = planner.parse_instruction(text)
+        if len(wants) != 2 or not any(g["kind"] == "nut" for g in self.done_goals):
+            return None
+        remaining = planner._remaining(wants, self.done_goals)
+        if len(remaining) != 1 or (remaining[0].kind, remaining[0].select, remaining[0].seat) != (
+                "bolt", "small", "match:hole"):
+            return None
+        stationary = [d["xy"] for d in dets if max(d["length"], d["width"]) > 0.025
+                      and ev.part_change(d) < planner.STAYS]
+
+        def candidates(parts):
+            return [d for d in parts
+                    if 0.018 <= d["length"] <= 0.041 and 0.009 <= d["width"] <= 0.029 and d["hole"] < 0.05
+                    and not planner._on_fixture(d["xy"], self.fixture) and ev.part_change(d) > planner.MOVED
+                    and all(math.dist(d["xy"], xy) > 0.065 for xy in stationary)]
+
+        possible = candidates(dets)
+        if not possible:
+            local = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints, local=True, near_fixture=True)
+            possible = candidates(local)
+        if len(possible) != 1:
+            return None
+        return {"kind": "bolt", "part": possible[0], "size": 16, "seat": "bore_m16", "seat_from": "evidence",
+                "reacquire": True, "stationary": stationary}
+
+    def _find_unplanned_evidence_part(self, text, obs, joints, dets):
+        """Recover a single clipped / on-edge / shadowed bolt or nut when goal evidence confirms one seat."""
+        ev = self.evidence
+        if ev is None or self.fixture is None:
+            return None
+        remaining = planner._remaining(planner.parse_instruction(text), self.done_goals)
+        if len(remaining) != 1:
+            return None
+        w = remaining[0]
+        if w.kind not in ("bolt", "nut") or w.seat == "tray" or w.select in planner.SIZE_SELECTORS:
+            return None
+        done_seats = {g["seat"] for g in self.done_goals}
+        group = planner.BORES if w.kind == "bolt" else planner.POCKETS
+        filled = [s for s in ev.filled(group) if s not in done_seats]
+        if len(filled) != 1:
+            return None
+        seat = filled[0]
+        if w.size is not None and seat != planner.seat_for(w.kind, w.size):
+            return None
+
+        def candidates(parts):
+            return [d for d in parts
+                    if max(d["length"], d["width"]) >= 0.014
+                    and not planner._on_fixture(d["xy"], self.fixture)
+                    and ev.part_change(d) > planner.MOVED]
+
+        possible = candidates(dets)
+        if not possible:
+            local = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints,
+                                            local=True, near_fixture=True, local_contrast=20)
+            possible = candidates(local)
+        if len(possible) != 1:
+            return None
+        size = int(seat.split("_m")[1])
+        return {"kind": w.kind, "part": possible[0], "size": size, "seat": seat,
+                "seat_from": "evidence", "reacquire": True}
 
     def _pick_target(self, text, dets, joints) -> None:
         self._say(f"survey: {len(dets)} parts; target {None if self.target is None else {k: (round(v, 3) if isinstance(v, float) else v) for k, v in self.target.items() if k in ('xy', 'length', 'width', 'hole')}}")
@@ -581,7 +666,7 @@ class ScriptedTray(Policy):
     # <<< goal-copy / whole-table hook ------------------------------------------------------------------
 
     def _step(self, obs) -> None:
-        joints = np.asarray(obs["proprio"]["joint_pos"], float)
+        joints = self._measured_joints(obs)
         grip = float(obs["proprio"]["gripper"])
         if self.refused:
             self.refused = False
@@ -589,14 +674,22 @@ class ScriptedTray(Policy):
                 return
         if self.phase == "done":            # finished or gave up: fallback.py checks the seats and retries
             fallback.on_done(self, obs, joints)
-        if self.phase == "start":
+        if self.phase == "align":
+            q = self.cmd.copy()
+            q[5] += self.mount_offset
+            self._push(motion.joint_path(self.cmd, q), 1.0)
+            self._hold(6, 1.0)
+            self.phase = "start"
+        elif self.phase == "start":
             t0 = time.time()
             (x, y, yaw), score = perception.fit_fixture(_rgb(obs["images"]["wrist"]), joints)
             self.fixture = (x, y, yaw)
             self._say(f"fixture at ({x:.3f}, {y:.3f}) yaw {math.degrees(yaw):.1f} deg (fit {score:.3f}, {time.time()-t0:.1f}s)")
             try:   # the goal views: same cameras, arm at home, only the goal parts moved
-                cams = {k: _rgb(v) for k, v in (obs.get("images") or {}).items()}
-                goal = {k: _rgb(v) for k, v in (obs.get("goal") or {}).items()}
+                # The published goal wrist image was captured with a different wrist pose.
+                views = ("left", "right") if self.mount_offset else ("wrist", "left", "right")
+                cams = {k: _rgb(v) for k, v in (obs.get("images") or {}).items() if k in views}
+                goal = {k: _rgb(v) for k, v in (obs.get("goal") or {}).items() if k in views}
                 if goal:
                     self.vlm_ctx = (cams, goal, joints.copy())      # VLM hook
                     self.evidence = planner.GoalEvidence.from_images(cams, goal, joints, self.fixture)
@@ -608,13 +701,19 @@ class ScriptedTray(Policy):
             self.phase = "survey"
         elif self.phase == "survey":
             text = (obs.get("instruction") or "").lower()
+            washer_stack = any(w.on == "washer" for w in planner.parse_instruction(text))
             if self.measured is not None:       # back from the close-ups: plan with the measured sizes
                 dets, self.measured = self.measured, None
             else:
-                if np.abs(joints - np.asarray(perception.SURVEY_Q)).max() > 0.01:
+                after_release = self.placed > 0 and self.goal is not None and self.goal["seat"] != "tray"
+                if not perception.view_settled(joints, perception.SURVEY_Q, after_release):
                     self._hold(4); return
                 fallback.watch(self, obs)
-                dets = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
+                rgb = _rgb(obs["images"]["wrist"])
+                dets = perception.detect_parts(rgb, joints)
+                if washer_stack:
+                    soft = perception.detect_parts(rgb, joints, local=True, local_contrast=20)
+                    dets += [d for d in soft if all(math.dist(d["xy"], p["xy"]) > 0.028 for p in dets)]
                 bolts = [d for d in dets if d["hole"] <= 0.05 and d["length"] > 0.025]
                 if len(bolts) > 1 and any(w in text + " " for w in SIZE_WORDS):
                     # survey sizes are unreliable far from the camera: measure each bolt-like part close up first
@@ -626,7 +725,7 @@ class ScriptedTray(Policy):
                 self.done_goals.append({"kind": self.goal["kind"], "seat": self.goal["seat"]})
             try:   # a planner crash must not end the episode: no goals -> the VLM / fallback / retry loop takes over
                 goals = planner.plan_goals(text, dets, self.fixture, evidence=self.evidence, done=self.done_goals,
-                                           track=self.track)
+                                           track=self.track, refine_bores=bool(self.mount_offset))
             except Exception as exc:
                 self._say(f"planner error {exc!r}; no goals"); goals = []
             # >>> goal-copy / whole-table hook: look past the survey's blind spots when the goal picture is not explained
@@ -639,6 +738,18 @@ class ScriptedTray(Policy):
             except Exception as exc:
                 self._say(f"restack error {exc!r}")
             goals = self._goal_copy(goals, dets)                       # goal-copy hook: the planner found nothing
+            if not goals and (missing := self._find_unplanned_small_bolt(text, obs, joints, dets)) is not None:
+                self._say(f"reacquired small bolt at {self._fmt(missing['part'])} for bore_m16")
+                goals = [missing]
+            if not goals and (missing := self._find_unplanned_evidence_part(text, obs, joints, dets)) is not None:
+                self._say(f"reacquired {missing['kind']} at {self._fmt(missing['part'])} for {missing['seat']}")
+                goals = [missing]
+            need_more = washer_stack and self.placed < 2
+            fixture_missing = (self.placed == 0 and not (self.n_goals and self.placed >= self.n_goals)
+                               and "tray" not in text.replace("nearer the tray", ""))
+            if not goals and (need_more or fixture_missing):
+                if self._try_stack_view(dets):
+                    return
             if self.placed >= MAX_GOALS:
                 goals = []
             self.track = [g["part"]["xy"] for g in goals] + self.track[:6]
@@ -649,8 +760,8 @@ class ScriptedTray(Policy):
             self._say(f"plan ({self.placed}/{self.n_goals} placed): {planner.describe(goals)}")
             if goals:
                 self.goal = goals[0]
-            if goals and goals[0]["seat"] != "tray":
-                self._plan_seat(goals[0], obs, joints, text, goals); return
+            if goals and (goals[0]["seat"] != "tray" or self._stand_tray(goals[0])):
+                self._plan_seat(goals[0], obs, joints, [g for g in goals[1:] if g["seat"] != "tray"]); return
             if goals:
                 self.todo = ["planned"] * len(goals)
                 self.target = goals[0]["part"]
@@ -663,22 +774,35 @@ class ScriptedTray(Policy):
             if self.n_goals and self.placed >= self.n_goals:
                 self.phase = "done"; return
             # the planner found nothing: the previous word-matching path
+            if washer_stack:
+                self.phase = "done"; return
             if "tray" not in text.replace("nearer the tray", ""):
-                if plan_in_twin is not None and ("hole" in text or "pocket" in text):
-                    self._plan_fixture(obs, joints); return
-                self._say(f"not a tray task ({text[:60]!r})"); fallback.engage(self, obs, joints); return
+                self._say(f"no fixture goal ({text[:60]!r})"); fallback.engage(self, obs, joints); return
+            if any(w.seat != "tray" or w.select in planner.SIZE_SELECTORS or w.size is not None
+                   for w in planner.parse_instruction(text)):
+                self._say("tray fallback cannot confirm the requested part"); self.phase = "done"; return
             if self.todo is None or "planned" in self.todo:
                 self.todo = _kinds(text)[: len(self.todo)] if self.todo else _kinds(text)
             if not self.todo:
                 self.phase = "done"; return
-            self.target = choose_target(dets, text, self.todo[0], self._tray_xy())
+            self.target = choose_target([d for d in dets if not fallback._stays(self, d)],
+                                        text, self.todo[0], self._tray_xy())
             self._pick_target(text, dets, joints)
         elif self.phase == "wide":                 # goal-copy / whole-table hook
             self._wide_step(obs, joints)
         elif self.phase == "verify":               # goal-copy hook
             self._verify_step(obs, joints)
+        elif self.phase == "stack_look":
+            if not perception.view_settled(joints, self.look_q, self.placed > 0):
+                self._hold(3); return
+            rgb = _rgb(obs["images"]["wrist"])
+            dets = perception.detect_parts(rgb, joints, local=True, near_fixture=True, local_contrast=20)
+            self.measured = self.cands + [d for d in dets if all(math.dist(d["xy"], p["xy"]) > 0.028 for p in self.cands)]
+            self._push(motion.joint_path(self._last_q(), perception.SURVEY_Q), 1.0); self._hold(6, 1.0)
+            self.phase = "survey"
         elif self.phase == "measure":
-            if self.look_q is not None and np.abs(joints - self.look_q).max() > 0.01:
+            after_release = self.placed > 0 and self.goal is not None and self.goal["seat"] != "tray"
+            if self.look_q is not None and not perception.view_settled(joints, self.look_q, after_release):
                 self._hold(2); return
             d = self.looks.pop(0)
             near = [z for z in perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
@@ -696,8 +820,15 @@ class ScriptedTray(Policy):
                 return
             self.measured = self.cands
             self.phase = "survey"
-        elif self.phase == "check":
+        elif self.phase in ("check", "check_lift"):
             if HELD[0] < grip < HELD[1]:
+                if self.leaning_pick and self.phase == "check":
+                    q = self._last_q()
+                    up = motion.cart_path(q, list(geom.gripperframe(q)[:2, 3]) + [CARRY_Z], self.grasp_R)
+                    if up is not None:
+                        self._push(up, 0.0); self._hold(4, 0.0)
+                        self.phase = "check_lift"
+                        return
                 self._say(f"grasp ok (gripper {grip:.2f}); placing")
                 if not self._plan_place():
                     self._say("place plan failed"); self.phase = "done"; return
@@ -722,16 +853,6 @@ class ScriptedTray(Policy):
                 self.skill(self, obs, joints)
         elif self.phase.startswith("fb_"):
             fallback.step(self, obs, joints)
-        elif self.phase == "twin":
-            if self.gripper < 0.5 and grip <= EMPTY_GRIPPER:        # closed on nothing: re-perceive and re-plan
-                self._say(f"twin grasp empty (gripper {grip:.2f}); re-planning")
-                self.segments = []
-                self._push(motion.joint_path(self._last_q(), perception.SURVEY_Q), 1.0); self._hold(6, 1.0)
-                self.phase = "survey" if self.attempts < 2 else "done"
-            elif self.segments:
-                self._next_segment()
-            else:
-                self.phase = "done"
         else:
             if self._verify_start(obs):            # goal-copy hook: closed loop against the goal picture
                 return
@@ -743,7 +864,11 @@ class ScriptedTray(Policy):
             return self.memo[2]
         if episode_id != self.episode or step == 0:
             self._reset(episode_id)
-            self.cmd = np.asarray(obs["proprio"]["joint_pos"], float)
+            self.mount_offset = _mount_offset(obs["proprio"]["joint_pos"], obs["proprio"].get("ee_quat"))
+            self._say(f"wrist mount correction: {math.degrees(self.mount_offset):.1f} deg")
+            self.cmd = self._measured_joints(obs)
+            if self.mount_offset:
+                self.phase = "align"
         if not self.queue:
             try:
                 self._step(obs)

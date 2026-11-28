@@ -25,6 +25,7 @@ MAX_FLANGE_SPEED = 0.45         # m/s; the stop is at 0.6, the engine checks eve
 MAX_FLANGE_GAP = 0.03           # m between measured flange and estimated commanded flange
 BOX = {"z_min": -0.20, "y_max": 0.45, "y_min": -0.60, "x_min": -0.50, "x_max": 0.95}
 BOX_MARGIN = 0.03               # m
+Y_MIN_MARGIN = 0.012            # m; parts spawn down to y=-0.587, stop is at -0.60
 J1_RANGE = (HOME_Q[0] - math.radians(90.0), HOME_Q[0] + math.radians(90.0))
 J3_RANGE = (math.radians(-160.0), math.radians(-30.0))
 JOINT_MARGIN = math.radians(3.0)
@@ -64,7 +65,7 @@ def _clearance(q, p):
     m = BOX_MARGIN
     x, y, z = p.T
     return np.array([z.min() - (BOX["z_min"] + m), (BOX["y_max"] - m) - y.max(),
-                     y.min() - (BOX["y_min"] + m), x.min() - (BOX["x_min"] + m),
+                     y.min() - (BOX["y_min"] + Y_MIN_MARGIN), x.min() - (BOX["x_min"] + m),
                      (BOX["x_max"] - m) - x.max(),
                      q[0] - (J1_RANGE[0] + JOINT_MARGIN), (J1_RANGE[1] - JOINT_MARGIN) - q[0],
                      q[2] - (J3_RANGE[0] + JOINT_MARGIN), (J3_RANGE[1] - JOINT_MARGIN) - q[2]])

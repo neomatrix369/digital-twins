@@ -1,7 +1,10 @@
 """Fallback instruction parsing and decoy-safe target choice: PYTHONPATH=.:rc_sdk python -m unittest scripts.test_fallback"""
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from policy.scripted import fallback as fb
+from policy.scripted import planner
 
 BOLT = lambda xy, length: {"xy": xy, "length": length, "width": 0.02, "hole": 0.0}
 NUT = lambda xy, length: {"xy": xy, "length": length, "width": length * 0.87, "hole": 0.2}
@@ -43,6 +46,37 @@ class Pick(unittest.TestCase):
         self.assertEqual(fb.seat_for({"kind": "nut", "size": 24, "qual": None, "dest": None}, NUT([0, 0], 0.052)), "hex_m24")
         self.assertEqual(fb.seat_for({"kind": "washer", "size": None, "qual": None, "dest": "tray"}, NUT([0, 0], 0.06)), "tray")
         self.assertEqual(fb.seat_for({"kind": "nut", "size": None, "qual": None, "dest": "pocket"}, NUT([0, 0], 0.034)), "hex_m24")
+
+
+class Engage(unittest.TestCase):
+    def test_fixture_carry_needs_image_evidence_only_after_a_release(self):
+        det = BOLT([0.8, -0.3], 0.085)
+        obs = {"instruction": "Put the M24 bolt in its hole.", "images": {"wrist": "image"}}
+        marked = SimpleNamespace(part_change=lambda _: planner.MOVED, filled=lambda seats: seats)
+        stationary = SimpleNamespace(part_change=lambda _: 0.0, filled=lambda seats: seats)
+        empty_seat = SimpleNamespace(part_change=lambda _: planner.MOVED, filled=lambda _: [])
+        cases = (
+            (0, [], False, None, True),
+            (1, [], False, None, False),
+            (0, [{"seat": "hex_m30"}], False, None, False),
+            (0, [], True, None, False),
+            (1, [], False, marked, True),
+            (1, [], False, stationary, False),
+            (1, [], False, empty_seat, False),
+        )
+        for planned in (False, True):
+            for placed, done, released, evidence, expected in cases:
+                with self.subTest(planned=planned, placed=placed, done=done, released=released, evidence=evidence):
+                    policy = SimpleNamespace(
+                        fixture=(0.5, 0.0, 0.0), placed=placed, done_goals=done, evidence=evidence,
+                        fb={"jobs": fb.parse(obs["instruction"]), "tries": 0, "released": released},
+                        _plan_pick=Mock(return_value=True), _say=Mock(),
+                    )
+                    goal = {"seat": "bore_m24", "part": det, "kind": "bolt"} if planned else None
+                    with patch("policy.scripted.policy._rgb"), patch.object(fb.perception, "detect_parts", return_value=[det]):
+                        fb.engage(policy, obs, None, goal)
+                    self.assertEqual(policy._plan_pick.called, expected)
+                    self.assertEqual(policy.phase, "fb_check" if expected else "done")
 
 
 if __name__ == "__main__":

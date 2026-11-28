@@ -22,13 +22,18 @@ from pathlib import Path
 import modal
 
 HERE = Path(__file__).resolve()
-sys.path.insert(0, str(HERE.parent))
+REMOTE = Path("/policy").is_dir() and Path("/engine").is_dir()
+SCRIPT_DIR = Path("/policy/training/scripts") if REMOTE else HERE.parent
+sys.path.insert(0, str(SCRIPT_DIR))
 import scripted_eval as se  # noqa: E402
 
 CACHE = Path.home() / ".cache" / "rc_scripted_eval"
 _REF = os.environ.get("RC_EVAL_REF", "")
-POLICY = Path(os.environ.get("RC_EVAL_REPO") or (se.checkout(_REF, CACHE) if _REF else se.REPO)).resolve()
-ENGINE = Path(os.environ.get("RC_EVAL_ENGINE") or se.default_engine(POLICY, CACHE)).resolve()
+if REMOTE:
+    POLICY, ENGINE = Path("/policy"), Path("/engine")
+else:
+    POLICY = Path(os.environ.get("RC_EVAL_REPO") or (se.checkout(_REF, CACHE) if _REF else se.REPO)).resolve()
+    ENGINE = Path(os.environ.get("RC_EVAL_ENGINE") or se.default_engine(POLICY, CACHE)).resolve()
 IGNORE = ["**/.git", "**/.git/**", "**/.venv/**", "**/__pycache__/**", "eval/runs/**", "training/data/**",
           "**/*.mp4", "**/*.parquet", "**/*.safetensors"]
 
@@ -41,14 +46,14 @@ image = (
     .add_local_dir(str(ENGINE), "/engine", ignore=IGNORE)
     .add_local_dir(str(POLICY), "/policy", ignore=IGNORE)
     .add_local_dir(str(se.SUITE), "/suite", ignore=IGNORE)
-    .add_local_file(str(HERE.parent / "scripted_eval.py"), "/eval/scripted_eval.py")
+    .add_local_file(str(SCRIPT_DIR / "scripted_eval.py"), "/eval/scripted_eval.py")
 )
 app = modal.App("rc-scripted-eval", image=image)
 
 
 @app.function(cpu=2.0, memory=4096, timeout=30 * 60, max_containers=150)
 def episode(job: dict) -> dict:
-    sys.path.insert(0, "/eval")
+    sys.path.insert(0, str(SCRIPT_DIR))
     import scripted_eval  # noqa: PLC0415
     rec = scripted_eval.run_episode(job, "/policy", "/engine", "/suite", "/tmp/out")
     files = {p.name: p.read_bytes() for p in Path("/tmp/out/journals").iterdir()}

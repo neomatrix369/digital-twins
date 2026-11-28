@@ -2,12 +2,12 @@
 Reality Check: fine-tune SmolVLA on the organisers' real-arm dataset, on a rented Modal GPU.
 
 Runs in the Modal environment "digital-twins" (our outpost: its HF secret and Volume live there), so pass -e:
-    modal run -e digital-twins modal_train.py::inspect_data                       # no GPU: prints the dataset's features
-    modal run -e digital-twins modal_train.py::train --tag smoke --steps 20 --save-freq 20          # ~5 min smoke test
+    modal run -e digital-twins modal_train.py::inspect_data --dataset digital-twins-rc/rc-real-002-clean-tray@main
+    modal run -e digital-twins modal_train.py::train --dataset digital-twins-rc/rc-real-002-clean-tray@main --tag smoke --steps 20 --save-freq 20
 
 Staged training (each stage continues from the previous one's last checkpoint, so nothing is wasted):
-    modal run -e digital-twins --detach modal_train.py::train --tag stage1 --steps 1500 --save-freq 500
-    modal run -e digital-twins --detach modal_train.py::train --tag stage2 --steps 3000 --init-from stage1
+    modal run -e digital-twins --detach modal_train.py::train --dataset digital-twins-rc/rc-real-002-clean-tray@main --tag stage1 --steps 1500 --save-freq 500
+    modal run -e digital-twins --detach modal_train.py::train --dataset digital-twins-rc/rc-real-002-clean-tray@main --tag stage2 --steps 3000 --init-from stage1
 
 Real + sim data (this LeRobot version trains on ONE dataset, so merge first, on the Modal Volume):
     modal run -e digital-twins modal_train.py::merge_data --name rc-mix-v1 \
@@ -15,10 +15,10 @@ Real + sim data (this LeRobot version trains on ONE dataset, so merge first, on 
     modal run -e digital-twins --detach modal_train.py::train --tag stage3 --steps 3000 --init-from stage2 --mix rc-mix-v1
 
 Leave out bad episodes (0-based episode_index, as on the HF visualizer; in a merged set the organisers' 90 come first, 0-89):
-    modal run -e digital-twins --detach modal_train.py::train --tag clean1 --exclude 33,42,46,48,51,56,66,88
+    modal run -e digital-twins --detach modal_train.py::train --dataset digital-twins-rc/rc-real-002-clean-tray@main --tag clean1 --exclude 33,42,46,48,51,56,66,88
 
 What it trains:
-    dataset  digital-twins-rc/rc-real-002-clean-tray @ main (82 cleaned real UR12e episodes, 20 Hz, cameras left/right/wrist)
+    dataset  whatever --dataset <repo_id[@revision]> or --mix <name> names (example: digital-twins-rc/rc-real-002-clean-tray@main)
     model    lerobot/smolvla_base, with LeRobot 0.7.0 (the same version as the judging image)
     action   7 numbers: the NEXT ABSOLUTE joint angles (6) + the gripper command, as the dataset stores them.
              Our policy wrapper turns them into joint deltas at inference (target minus current target, clipped
@@ -36,8 +36,6 @@ import modal
 
 LEROBOT_VERSION = "0.7.0"      # = the judging image (runtime/locks/requirements.amd64.txt)
 VOL_PATH = "/vol"
-DATASET = "digital-twins-rc/rc-real-002-clean-tray"
-DATASET_REVISION = "main"   # no v3.0 tag on this repo
 MODAL_ENV = os.environ.get("MODAL_ENVIRONMENT", "digital-twins")
 # Training GPU. The smoke run was GPU-bound (~0.9 s/step on an A10), so a faster chip = faster training.
 # Override per run: RC_GPU=A10 modal run ...   (H100 ~$3.95/h, A10 ~$1.10/h)
@@ -80,12 +78,21 @@ FEATURES_IN = {
 FEATURES_OUT = {"action": {"type": "ACTION", "shape": [7]}}
 
 
+def _split_spec(spec: str) -> tuple[str, str | None]:
+    repo_id, separator, revision = spec.strip().partition("@")
+    if not repo_id:
+        raise ValueError("dataset spec must be repo_id[@revision]")
+    revision = revision.strip() if separator else ""
+    return repo_id, revision or None
+
+
 @app.function(volumes={VOL_PATH: volume}, secrets=[hf_secret], timeout=20 * 60, cpu=2.0, memory=8192)
-def inspect_data():
+def inspect_data(dataset: str):
     """No GPU. Loads the dataset the way training will and prints what the model will see."""
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-    ds = LeRobotDataset(DATASET, revision=DATASET_REVISION)
+    repo_id, revision = _split_spec(dataset)
+    ds = LeRobotDataset(repo_id, revision=revision)
     print(f"episodes={ds.num_episodes} frames={ds.num_frames} fps={ds.fps}")
     for k, v in ds.features.items():
         print(f"  {k}: {v.get('dtype')} {v.get('shape')}")
@@ -101,10 +108,16 @@ def _mix_root(name: str) -> str:
     return f"{VOL_PATH}/datasets/{name}"
 
 
-def _dataset_args(mix: str) -> list[str]:
-    """The organisers' real dataset from the Hub by default; a merged dataset from the Volume with --mix."""
+def _dataset_args(dataset: str, mix: str) -> list[str]:
+    """Build LeRobot dataset arguments from one Hub dataset or a Volume-merged mix."""
+    if bool(dataset) == bool(mix):
+        raise ValueError("pass --dataset <repo_id[@revision]> (HF Hub) or --mix <name> (merged on the Volume)")
     if not mix:
-        return [f"--dataset.repo_id={DATASET}", f"--dataset.revision={DATASET_REVISION}"]
+        repo_id, revision = _split_spec(dataset)
+        args = [f"--dataset.repo_id={repo_id}"]
+        if revision:
+            args.append(f"--dataset.revision={revision}")
+        return args
     root = _mix_root(mix)
     if not Path(root, "meta", "info.json").is_file():
         raise FileNotFoundError(f"no merged dataset at {root}: run merge_data --name {mix} first")
@@ -128,8 +141,8 @@ def merge_data(name: str, sources: str, push: bool = False):
 
     datasets = []
     for src in [x.strip() for x in sources.split(",") if x.strip()]:
-        repo_id, _, revision = src.partition("@")
-        ds = LeRobotDataset(repo_id, revision=revision or None)
+        repo_id, revision = _split_spec(src)
+        ds = LeRobotDataset(repo_id, revision=revision)
         print(f"  {src}: {ds.num_episodes} episodes, {ds.num_frames} frames, fps {ds.fps}", flush=True)
         datasets.append(ds)
     ref = datasets[0].meta
@@ -170,10 +183,12 @@ def train(
     warmup_steps: int = 200,
     augment: bool = True,
     init_from: str = "",          # tag of an earlier run: start from its last checkpoint instead of smolvla_base
+    dataset: str = "",            # Hugging Face Hub dataset: repo_id[@revision]
     mix: str = "",                # name given to merge_data (e.g. rc-mix-v1): train on that merged dataset instead
     exclude: str = "",            # episodes to leave out, 0-based episode_index as on the HF visualizer, e.g. "33,42,66"
     workers: int = 6,             # video-decoding workers; raise with RC_CPU (e.g. RC_CPU=16 -> --workers 12) when data_s ~ updt_s
 ):
+    dataset_args = _dataset_args(dataset, mix)
     out_dir = f"{VOL_PATH}/train/{tag}"
     start = "lerobot/smolvla_base"
     if init_from:
@@ -186,7 +201,7 @@ def train(
         f"--policy.path={start}",
         "--policy.push_to_hub=false",
         "--policy.device=cuda",
-        *_dataset_args(mix),
+        *dataset_args,
         "--dataset.video_backend=torchcodec",
         *([f"--dataset.exclude_episodes=[{','.join(str(int(x)) for x in exclude.split(','))}]"] if exclude else []),
         # Colour/brightness/crop jitter: the data is real camera footage but judging renders in sim,

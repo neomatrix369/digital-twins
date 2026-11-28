@@ -29,13 +29,15 @@ class PolicyDispatchTest(unittest.TestCase):
             "Insert the bolt nearer the tray into the hole that matches its size, "
             "then seat the nut in the hex pocket that matches its size."
         )
-        with patch.object(policy, "_plan_fixture") as fixture:
+        with patch.object(scripted, "_rgb"), patch.object(scripted.perception, "detect_parts", return_value=[]), \
+                patch.object(policy, "_plan_pick") as pick:
             policy._step(obs)
-        fixture.assert_called_once_with(obs, policy.cmd)
+        pick.assert_not_called()
+        self.assertEqual(policy.phase, "done")
 
     def test_tray_destination_still_uses_tray_policy(self):
         policy, obs = self.survey("Place the bolt in the tray.")
-        with patch.object(scripted, "_rgb"), patch.object(scripted.perception, "detect_parts", return_value=[{}]), \
+        with patch.object(scripted, "_rgb"), patch.object(scripted.perception, "detect_parts", return_value=[]), \
                 patch.object(scripted, "choose_target", return_value={}), patch.object(policy, "_plan_pick", return_value=True):
             policy._step(obs)
         self.assertEqual(policy.phase, "check")
@@ -49,7 +51,7 @@ with open("manifest.json") as manifest:
     module_name, class_name = json.load(manifest)["entry_point"].split(":")
 module = importlib.import_module(module_name)
 getattr(module, class_name)().load()
-assert module.plan_in_twin is None
+assert "twin" not in sys.modules
 """],
             check=True,
         )
@@ -72,9 +74,8 @@ def read_with_bad_fixture_spec(path, *args, **kwargs):
 
 with patch.object(Path, "read_text", read_with_bad_fixture_spec):
     from policy.scripted import policy
-assert malformed_spec_read
-assert policy.plan_in_twin is None
-policy.ScriptedTray().load()
+    policy.ScriptedTray().load()
+assert not malformed_spec_read
 """],
             check=True,
         )

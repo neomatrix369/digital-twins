@@ -321,6 +321,9 @@ def plan_knock(q0, nut: dict, fixture, travel: float = 0.07):
     to_fix = np.array([fixture[0] - x, fixture[1] - y])
     if d @ to_fix > 0:                                # push away from the fixture
         d, a = -d, a + math.pi
+    nx, ny = x + d[0] * travel, y + d[1] * travel
+    if ny < -0.54 or nx > 0.88 or nx < 0.32:          # never tip a nut into the workspace wall
+        d, a = -d, a + math.pi
     yaw = min((a, a + math.pi, a - math.pi), key=lambda v: abs(_wrap(v - tool_yaw(q0))))   # finger axis along the push
     R = ik.rot_topdown(yaw)
     z = TABLE_Z + height - 0.010 + PAD_DROP           # pads' lower edge 10 mm under its top (lower, an M24 slides)
@@ -444,6 +447,8 @@ def run(policy, goal: dict, obs, joints) -> None:
     st.variant = int(goal.get("attempt") or 0)
     st.seat = st.goal_seat = goal.get("seat")
     st.fixed_seat = seat_is_fixed(goal, getattr(policy, "evidence", None))
+    st.matching_size_select = goal.get("matching_size_select")
+    st.source_size_seat = _SIZE_SEAT.get(goal.get("size"), st.goal_seat)
     st.target = {"xy": list(det["xy"]), "flat_yaw": det.get("flat_yaw", 0.0), "survey": det,
                  "standing": det.get("hole", 1.0) < 0.03 and det.get("width", 1.0) < 0.04 and st.knocks < MAX_KNOCKS}
     steps = plan_look(policy._last_q(), det["xy"])
@@ -456,15 +461,23 @@ def run(policy, goal: dict, obs, joints) -> None:
 
 
 def _look_and_pick(policy, obs, joints) -> None:
+    from .perception import _robot_mask, view_settled
+
     st = _state(policy)
-    if np.abs(np.asarray(joints) - st.look_q).max() > 0.01:
+    if not view_settled(joints, st.look_q, getattr(policy, "placed", 0) > 0):
         policy._hold(3); return
     rgb = _rgb(obs)
-    from .perception import _robot_mask
-    m = measure_nut(rgb, joints, st.target["xy"], _robot_mask())
+    mask = _robot_mask()
+    m = measure_nut(rgb, joints, st.target["xy"], mask)
     lying = m is not None and m["iou"] >= 0.85                 # a clean hex in the close-up: it lies flat
-    if st.target["standing"] and not lying:                     # on edge: knock it flat, then back to the survey
-        s = measure_standing(rgb, joints, st.target["xy"], _robot_mask())
+    s = measure_standing(rgb, joints, st.target["xy"], mask) if not lying and st.knocks < MAX_KNOCKS else None
+    edge = False
+    if s is not None and m is not None and NUTS[s["kind"]][2] == st.goal_seat:
+        short, long = s["dims"]
+        af, thick, _ = NUTS[s["kind"]]
+        edge = (abs(short - thick) < 0.005 and af - 0.006 < long < af / math.cos(math.pi / 6) + 0.006
+                and math.dist(s["xy"], st.target["xy"]) < 0.03)
+    if not lying and (st.target["standing"] or edge):           # confirm a side-flat nut from the close-up
         policy._say(f"pocket: nut on edge {s}; knocking it over")
         if s is None:
             s = {"xy": st.target["xy"], "axis_yaw": st.target["survey"].get("axis_yaw", 0.0) + math.pi / 2}
@@ -482,6 +495,15 @@ def _look_and_pick(policy, obs, joints) -> None:
         st.look_q = look[-1][0]
         return
     policy._say(f"pocket: close-up {None if m is None else _fmt(m)}")
+    if st.matching_size_select:
+        measured = NUTS[m["kind"]][2] if m is not None else None
+        matches = measured == st.source_size_seat
+        if measured and m["iou"] >= 0.85 and math.dist(m["xy"], st.target["xy"]) < 0.035:
+            matches = matches or ((st.matching_size_select == "small" and measured < st.source_size_seat)
+                                  or (st.matching_size_select == "large" and measured > st.source_size_seat))
+        if m is None or m["iou"] < 0.5 or not matches:
+            policy._say("pocket: close-up did not confirm the requested size")
+            _to_survey(policy, "done"); return
     if m is None or m["iou"] < 0.5:                             # fall back on the survey estimate
         m = {"xy": st.target["xy"], "flat_yaw": st.target["flat_yaw"],
              "kind": next((k for k, v in NUTS.items() if v[2] == st.seat), "nut_m30")}
@@ -504,6 +526,9 @@ def _check_and_insert(policy, obs, joints) -> None:
         _to_survey(policy, "survey" if st.attempts < MAX_ATTEMPTS else "done")
         return
     st.seat = choose_seat(st.target["kind"], st.goal_seat, st.fixed_seat)
+    if any(g["seat"] == st.seat for g in getattr(policy, "done_goals", ())):
+        policy._say("pocket: measured seat already used")
+        _to_survey(policy, "done"); return
     if st.seat != st.goal_seat:
         policy._say(f"pocket: {st.target['kind']} -> {st.seat} (goal said {st.goal_seat}, "
                     f"{'fixed' if st.fixed_seat else 'by size'})")
@@ -519,8 +544,10 @@ def _check_and_insert(policy, obs, joints) -> None:
 
 
 def _look_pocket_and_insert(policy, obs, joints) -> None:
+    from .perception import view_settled
+
     st = _state(policy)
-    if np.abs(np.asarray(joints) - st.look_q).max() > 0.01:
+    if not view_settled(joints, st.look_q, getattr(policy, "placed", 0) > 0):
         policy._hold(3); return
     sx, sy, flat, _, _ = seat_pose(policy.fixture, st.seat)
     m = measure_pocket(_rgb(obs), joints, (sx, sy), flat, st.seat)
@@ -543,6 +570,8 @@ def _insert(policy, st, xy) -> None:
 
 def _finish(policy, obs, joints) -> None:
     if getattr(policy, "n_goals", None):          # the planner's policy: count it and re-survey for the next goal
+        if getattr(policy, "goal", None) is not None:
+            policy.goal = {**policy.goal, "seat": _state(policy).seat}
         policy.placed += 1
         _to_survey(policy)
     else:
