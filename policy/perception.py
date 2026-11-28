@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+from .kinematics import HOME_Q, WRIST_FOVY, wrist_camera_pose
+
 TABLE_Z = -0.187  # tabletop height in base_link (cell.json table_z_in_base)
 
 # Nominal side cameras: base-frame position and xyaxes (columns of the rotation are the
@@ -30,18 +32,12 @@ _SIDE_CAMS = {
              "x": [0.43279, 0.90074, -0.03695], "y": [-0.59615, 0.3167, 0.73777],
              "fovy": 54.9},
 }
-# Nominal wrist pose at the home pose (columns are cam x,y,z axes in base frame).
-# Valid only at the home pose / step 0 — forward kinematics comes with the IK step.
-_WRIST_T = np.array([
-    [-0.012899, 0.92071, 0.390035, 0.636393],
-    [-0.999915, -0.012711, -0.003065, -0.053673],
-    [0.002136, -0.390041, 0.920795, 0.463034],
-    [0.0, 0.0, 0.0, 1.0]])
-_WRIST_FOVY = 61.1
+# The wrist camera rides on the tool: its base-frame pose is FK of the current joints
+# (policy/kinematics.py, validated against MjData in sim_tools/check_fk.py).
 
 # Tabletop spawn region in base xy (parts live off the fixture's -y side, plus margin).
 ROI_X = (0.35, 1.05)
-ROI_Y = (-0.65, 0.20)
+ROI_Y = (-0.65, 0.32)
 # Nominal fixture footprint centre/half-extents (base xy): blobs whose projected centre
 # lands well inside it are the fixture body, not a part (leaning parts sit on its rim).
 FIXTURE_XY = (0.594, 0.009)
@@ -50,6 +46,7 @@ FIXTURE_YAW = -math.pi / 2
 
 SAT_MAX = 80      # grey PLA vs wood/fixture/robot
 VAL_MIN = 105
+BRIGHT_VAL_MIN = 155
 AREA_MIN = 25     # px^2, a far M16 bolt is ~200
 AREA_MAX = 25000
 STEREO_GATE = 0.04   # m between two views' plane-projected centres
@@ -98,11 +95,12 @@ def _K(fovy: float, w: int = 640, h: int = 360) -> np.ndarray:
     return np.array([[f, 0.0, 0.5 * w], [0.0, f, 0.5 * h], [0.0, 0.0, 1.0]])
 
 
-def nominal_cameras(wrist: bool = True) -> dict[str, "CameraModel"]:
+def nominal_cameras(wrist: bool = True, joint_pos: np.ndarray = HOME_Q
+                    ) -> dict[str, "CameraModel"]:
     cams = {name: CameraModel(_K(d["fovy"]), _T(d["pos"], d["x"], d["y"]))
             for name, d in _SIDE_CAMS.items()}
     if wrist:
-        cams["wrist"] = CameraModel(_K(_WRIST_FOVY), _WRIST_T.copy())
+        cams["wrist"] = CameraModel(_K(WRIST_FOVY), wrist_camera_pose(joint_pos))
     return cams
 
 
@@ -112,6 +110,7 @@ class Detection:
     size_px: float
     size_m: float
     elongation: float
+    yaw: float = 0.0          # major-axis direction in base XY (atan2), best view
     views: list[str] = field(default_factory=list)
     score: float = 0.0
 
@@ -149,9 +148,10 @@ def _in_fixture(xy: np.ndarray, fixture_xy: np.ndarray, fixture_yaw: float) -> b
 
 
 def _blobs(img: np.ndarray, cam: CameraModel, name: str,
-           fixture_xy: np.ndarray, fixture_yaw: float) -> list[dict]:
+           fixture_xy: np.ndarray, fixture_yaw: float,
+           val_min: int = VAL_MIN) -> list[dict]:
     hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV)
-    grey = ((hsv[..., 1] < SAT_MAX) & (hsv[..., 2] > VAL_MIN)).astype(np.uint8)
+    grey = ((hsv[..., 1] < SAT_MAX) & (hsv[..., 2] > val_min)).astype(np.uint8)
     mask = cv2.morphologyEx(grey & _roi_mask(cam, img.shape[1], img.shape[0], TABLE_Z + 0.01),
                             cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     n, lab, stats, cents = cv2.connectedComponentsWithStats(mask)
@@ -213,9 +213,17 @@ def _blobs(img: np.ndarray, cam: CameraModel, name: str,
             xy = bxy + u * float(np.clip(0.5 * minor_m, 0.0, 0.03))
         if _in_fixture(xy, fixture_xy, fixture_yaw):
             continue
+        # Major-axis direction in base XY: PCA direction in the image, both ends
+        # projected onto the table plane (for grasping a lying bolt across its shaft).
+        _, evecs = np.linalg.eigh(np.cov(pts.T))
+        duv = evecs[:, -1] * major_px / 4
+        dxy = (_plane_xy(cam, cx + duv[0], cy + duv[1], TABLE_Z)
+               - _plane_xy(cam, cx - duv[0], cy - duv[1], TABLE_Z))
+        yaw = math.atan2(dxy[1], dxy[0])
         out.append({"view": name, "u": float(cx), "v": float(cy), "area": area,
                     "xy": xy, "ray": cam.ray(cx, cy), "h_top": h_top,
-                    "major_px": float(major_px), "elong": float(elong), "minor_m": minor_m})
+                    "major_px": float(major_px), "elong": float(elong), "minor_m": minor_m,
+                    "yaw": yaw})
     return out
 
 
@@ -386,13 +394,14 @@ def seat_targets(scene: Scene) -> dict[str, np.ndarray]:
 
 def detect_scene(images: dict[str, np.ndarray],
                  cams: dict[str, CameraModel] | None = None,
-                 calibrate: bool = False) -> Scene:
+                 calibrate: bool = False,
+                 joint_pos: np.ndarray = HOME_Q) -> Scene:
     """Find every fastener on the table and fit the fixture pose. `images`: RGB arrays
     keyed 'wrist/left/right'; `cams`: nominal CameraModels (default: built-in cell.json
-    values). With calibrate, each side camera is first re-registered on the fixture and
-    the fixture's own pose jitter is fitted too (see calibrate_cameras)."""
+    values, wrist from FK at `joint_pos`). With calibrate, each side camera is first
+    re-registered on the fixture and the fixture's own pose jitter is fitted too."""
     if cams is None:
-        cams = nominal_cameras()
+        cams = nominal_cameras(wrist="wrist" in images, joint_pos=joint_pos)
     fixture_xy = np.array(FIXTURE_XY)
     fixture_yaw = FIXTURE_YAW
     if calibrate:
@@ -402,7 +411,19 @@ def detect_scene(images: dict[str, np.ndarray],
     blobs = []
     for name, cam in cams.items():
         if name in images:
-            blobs += _blobs(np.asarray(images[name]), cam, name, fixture_xy, fixture_yaw)
+            img = np.asarray(images[name])
+            low = _blobs(img, cam, name, fixture_xy, fixture_yaw)
+            bright = _blobs(img, cam, name, fixture_xy, fixture_yaw, BRIGHT_VAL_MIN)
+            for b in low:
+                b["brightness_score"] = 0.15
+            for b in bright:
+                b["brightness_score"] = 1.0
+                if not any(np.linalg.norm(b["xy"] - a["xy"]) < 0.025 for a in low):
+                    low.append(b)
+                else:
+                    nearest = min(low, key=lambda a: np.linalg.norm(b["xy"] - a["xy"]))
+                    nearest["brightness_score"] = 1.0
+            blobs += low
 
     # Greedy stereo association on the closest approach of the two blobs' centroid
     # rays (robust to per-camera jitter; plane-projected gates are not). Then let
@@ -415,7 +436,7 @@ def detect_scene(images: dict[str, np.ndarray],
                 continue
             a, b = blobs[i], blobs[j]
             plane_gap = float(np.linalg.norm(a["xy"] - b["xy"]))
-            if plane_gap > 0.12:
+            if plane_gap > STEREO_GATE:
                 continue
             xyz, miss = _fuse(a, b, cams)
             if miss < RAY_MISS_MAX and ROI_X[0] - 0.05 < xyz[0] < ROI_X[1] + 0.05 \
@@ -448,22 +469,29 @@ def detect_scene(images: dict[str, np.ndarray],
         depth = np.linalg.norm(xyz - cam.pos)
         size_m = a["major_px"] * depth / cam.K[0, 0]
         used |= {i, j}
-        dets.append(Detection(xyz, a["major_px"], float(size_m), a["elong"], views,
-                              score=float(a["area"] + b["area"] + miss * -1000.0)))
+        dets.append(Detection(xyz, a["major_px"], float(size_m), a["elong"], a["yaw"],
+                              views,
+                              score=float(a["area"] * a["brightness_score"] +
+                                          b["area"] * b["brightness_score"] - miss * 1000.0)))
     for i, a in enumerate(blobs):
         if i in used:
             continue
         xyz = np.append(a["xy"], TABLE_Z + a["h_top"])
         cam = cams[a["view"]]
         depth = np.linalg.norm(xyz - cam.pos)
-        dets.append(Detection(xyz, a["major_px"], float(a["major_px"] * depth / cam.K[0, 0]),
-                              a["elong"], [a["view"]], score=0.5 * float(a["area"])))
+        size_m = float(a["major_px"] * depth / cam.K[0, 0])
+        dets.append(Detection(xyz, a["major_px"], size_m,
+                              a["elong"], a["yaw"], [a["view"]],
+                              score=(0.25 if a["view"] == "wrist" else 0.5) *
+                                    float(a["area"] * a["brightness_score"])))
+    dets = [d for d in dets if d.score >= 10.0 and d.size_m <= 0.15]
     dets.sort(key=lambda d: -d.score)
     return Scene(dets, fixture_xy, fixture_yaw, cams)
 
 
 def detect_parts(images: dict[str, np.ndarray],
                  cams: dict[str, CameraModel] | None = None,
-                 calibrate: bool = False) -> list[Detection]:
+                 calibrate: bool = False,
+                 joint_pos: np.ndarray = HOME_Q) -> list[Detection]:
     """Thin wrapper over detect_scene for callers that only want the parts."""
-    return detect_scene(images, cams, calibrate).parts
+    return detect_scene(images, cams, calibrate, joint_pos).parts
