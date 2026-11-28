@@ -824,10 +824,8 @@ class ScriptedTray(Policy):
                 self.phase = "done"; return
             if "tray" not in text.replace("nearer the tray", ""):
                 self._say(f"no fixture goal ({text[:60]!r})"); fallback.engage(self, obs, joints); return
-            # A blind tray guess must not put a fixture goal's part in the tray (an extra part in a goal seat zeroes
-            # the attempt). For an all-tray task a wrong guess scores what giving up scores (0), so "the smaller
-            # bolt to the tray" still gets its word-matching guess (as in run #179: h11 s1 placed, 0 without it).
-            if any(w.seat != "tray" for w in planner.parse_instruction(text)):
+            if any(w.seat != "tray" or w.select in planner.SIZE_SELECTORS or w.size is not None
+                   for w in planner.parse_instruction(text)):
                 self._say("tray fallback cannot confirm the requested part"); self.phase = "done"; return
             if self.todo is None or "planned" in self.todo:
                 self.todo = _kinds(text)[: len(self.todo)] if self.todo else _kinds(text)
