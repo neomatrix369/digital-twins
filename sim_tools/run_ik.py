@@ -21,7 +21,8 @@ import cv2
 import mujoco
 import numpy as np
 
-BUNDLE = Path("/home/salvina-zahir/Downloads/reality-check-contestant-pack/reality-check-practice")
+BUNDLE = Path(os.environ.get("RC_PACK") or Path(__file__).resolve().parents[2] / "contestant-pack")  # = scripts/pre_submit.py
+WORK = Path(os.environ.get("RC_WORK") or Path.home() / "rc-work")  # datasets, labels, captures, runs, weights
 ENGINE = BUNDLE / "engine"
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -335,7 +336,7 @@ def main() -> None:
     except ValueError as exc:
         ap.error(f"invalid --seeds: {exc}")
     mode = "oracle" if args.oracle else "perception"
-    root = Path.home() / "rc-work" / "ik-runs"
+    root = WORK / "ik-runs"
     out_dir = root / mode
     if args.task != TASK:
         out_dir = out_dir / args.task

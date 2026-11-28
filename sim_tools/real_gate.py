@@ -13,11 +13,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
+
+WORK = Path(os.environ.get("RC_WORK") or Path.home() / "rc-work")  # datasets, labels, captures, runs, weights
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from policy import perception  # noqa: E402
@@ -27,7 +30,7 @@ PASS_RATE = 0.60
 TOP_K = 3
 CHANCE_MAX = 0.20
 VIEWS = ("left", "right", "wrist")
-LABELS = Path.home() / "rc-work" / "labels"
+LABELS = WORK / "labels"
 
 
 def first_frames(root: Path, episodes: list[int]) -> dict[int, dict]:
@@ -120,7 +123,7 @@ def overlays(frames: dict, labels: list[dict], rows: list[dict], out: Path) -> N
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default=str(Path.home() / "rc-work" / "datasets" / "reality-check-dataset"))
+    ap.add_argument("--root", default=str(WORK / "datasets" / "reality-check-dataset"))
     ap.add_argument("--roi-y-max", type=float, default=0.32)
     ap.add_argument("--split", choices=("tune", "holdout", "all"), default="all",
                     help="tune = even episode_index, holdout = odd (tune perception on even only)")

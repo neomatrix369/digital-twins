@@ -14,12 +14,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 import cv2
 import numpy as np
+
+WORK = Path(os.environ.get("RC_WORK") or Path.home() / "rc-work")  # datasets, labels, captures, runs, weights
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from policy.perception import (Detection, Scene, detect_scene, nominal_cameras,  # noqa: E402
@@ -107,7 +110,7 @@ def target_seat_err(meta: dict, scene: Scene, tgt: list[int]) -> float | None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--caps", default=str(Path.home() / "rc-work" / "captures"))
+    ap.add_argument("--caps", default=str(WORK / "captures"))
     ap.add_argument("--views", default="left,right")
     ap.add_argument("--calibrate", action=argparse.BooleanOptionalAction, default=True)
     args = ap.parse_args()

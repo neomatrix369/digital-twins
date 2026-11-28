@@ -69,7 +69,7 @@ data fixes that: in stage 3a (sim tray data only) the arm goes straight to the r
 |---|---|
 | **Emilija** (+ Claude) | Training, sim testing, Hugging Face upload, submissions. Next: stage 3 = real + sim data, as soon as the sim data exists |
 | **Devin** | A scripted demo generator in the organisers' sim, in the **same format** as the organisers' data. First set `digital-twins-rc/rc-sim-demos-tray`: 33 episodes, 87% success, but built on the **older GitHub engine** (wrist view rotated 157.5°), so **don't train on it**. Regenerating with the newest pack → `digital-twins-rc/rc-sim-demos-tray-v2` |
-| **Salvina** (+ Devin) | A second, non-learned policy: classical perception + IK, on branch `salvina/ik-perception`. Step 1 done: `policy/perception.py` finds the target part in 31/32 public sim episodes (~1.5 cm error, ~45 ms). Next: IK + pick-and-place for `bolt_to_tray`, then a practice run. Also researching the policy file, approach 2 (Digital Twins channel) and the minimal resources for sim data, synced with Devin's generator |
+| **Salvina** (+ Devin) | A second policy, `policy.ik_policy:IKPolicy` (branch `salvina/ik-perception`): perception + a grasp corrector learned **only from the 82 cleaned real demos** + numpy IK. With true part positions in sim: tray **16/16**, nut → pocket **10/11** flat nuts, M16 → hole **0/6** (blocked by fixture clearance). Camera-perception sim score not re-measured yet. Submission prep on `salvina/ik-submit` + HF `digital-twins-rc/ik-perception`. Handover: [`docs/06-ik-handover.md`](docs/06-ik-handover.md) |
 
 ## Next
 1. Devin's tray **v2** → **stage 3** (real + sim) → sim test. Ready and tested (merge → train on the merged set):

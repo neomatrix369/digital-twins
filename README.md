@@ -26,6 +26,22 @@ The organisers' zip of it may be newer.
 ## Status
 See [`STATUS.md`](STATUS.md): results so far, what's training, the plan, and what Devin is doing.
 
+## IK approach (branch `salvina/ik-perception`)
+A second policy, `policy.ik_policy:IKPolicy`: classical perception finds the parts, a small grasp corrector trained
+**only on the cleaned real demos** adjusts the grasp, and numpy IK plans the motion (tray, nut → pocket, M16 → hole).
+Handover, results and open problems: [`docs/06-ik-handover.md`](docs/06-ik-handover.md).
+
+| Path | What it is |
+|---|---|
+| `policy/ik_policy.py` | The policy: perception → corrector → IK pick-and-place plans |
+| `policy/perception.py` | Part + fixture detection from the 3 cameras (numpy + OpenCV), works on sim and real frames |
+| `policy/kinematics.py` | UR12e + 2F-140 FK/IK, wrist-camera pose, TCP speed cap, clearance checks |
+| `policy/corrector.py` | Loads `/weights/ik/corrector.json`; identity when it is missing |
+| `sim_tools/` | Dev-only: real-demo labels, real-image gate, corrector training, sim evaluation (`run_ik.py`) |
+
+`sim_tools/` reads the contestant pack from `RC_PACK` (default `../contestant-pack`) and keeps its data in `RC_WORK`
+(default `~/rc-work`).
+
 ## Train
 ```sh
 pip install modal && modal setup                          # once

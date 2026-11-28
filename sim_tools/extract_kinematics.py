@@ -10,12 +10,13 @@ output into policy/kinematics.py.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 
-BUNDLE = Path("/home/salvina-zahir/Downloads/reality-check-contestant-pack/reality-check-practice")
+BUNDLE = Path(os.environ.get("RC_PACK") or Path(__file__).resolve().parents[2] / "contestant-pack")  # = scripts/pre_submit.py
 sys.path.insert(0, str(BUNDLE / "engine"))
 
 from rc_engine import embodiment  # noqa: E402

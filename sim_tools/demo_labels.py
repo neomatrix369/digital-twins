@@ -16,11 +16,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+WORK = Path(os.environ.get("RC_WORK") or Path.home() / "rc-work")  # datasets, labels, captures, runs, weights
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from policy import kinematics as kin  # noqa: E402
@@ -114,8 +117,8 @@ def episode_labels(ep: pd.DataFrame, skill: str, seats: dict[str, np.ndarray]) -
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default=str(Path.home() / "rc-work" / "datasets" / "reality-check-dataset"))
-    ap.add_argument("--out", default=str(Path.home() / "rc-work" / "labels" / "labels.json"))
+    ap.add_argument("--root", default=str(WORK / "datasets" / "reality-check-dataset"))
+    ap.add_argument("--out", default=str(WORK / "labels" / "labels.json"))
     args = ap.parse_args()
     root = Path(args.root)
     frames = pd.concat(pd.read_parquet(p) for p in sorted((root / "data").rglob("*.parquet")))

@@ -203,5 +203,41 @@ class IKPolicyTest(unittest.TestCase):
             self.assertEqual(action["actions"][0]["values"][0], 0.01)
 
 
+class HiddenTaskSafetyTest(unittest.TestCase):
+    """Hidden tasks arrive as task_id "1".."4" with unseen phrasings: act() must answer with valid,
+    in-bounds actions (hold when no skill or part matches) and never raise. Uses the organisers' real
+    step-0 sample observation (scripts/sample_obs) through the real perception path."""
+
+    def obs(self, task_id, instruction, step=0):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+        from selftest import sample_observation
+        o = sample_observation(step=step, episode_id=f"hidden-{task_id}-{instruction[:8]}")
+        o.update(task_id=task_id, instruction=instruction)
+        return o
+
+    def check(self, out):
+        self.assertEqual(out["type"], "action_chunk")
+        self.assertTrue(1 <= len(out["actions"]) <= 16)
+        for a in out["actions"]:
+            self.assertEqual(len(a["values"]), 6)
+            self.assertTrue(all(abs(v) <= kin.STEP_LIMIT + 1e-9 for v in a["values"]))
+            self.assertTrue(0.0 <= a["gripper"] <= 1.0)
+
+    def test_unknown_tasks_hold_or_act_without_raising(self):
+        with patch.dict(os.environ, {"RC_WEIGHTS_DIR": "/path/does/not/exist"}):
+            policy = IKPolicy()
+            policy.load()
+            for task_id, text in [("1", "Stack the washer on the largest bolt."),
+                                  ("2", "Put the M36 nut in the matching pocket."),
+                                  ("3", "Place the smallest washer into the tray."),
+                                  ("4", "")]:
+                for step in range(3):
+                    self.check(policy.act(self.obs(task_id, text, step)))
+            o = self.obs("1", "Stack the washer on the largest bolt.")
+            o["images"] = {}
+            self.check(policy.act(o))
+
+
 if __name__ == "__main__":
     unittest.main()

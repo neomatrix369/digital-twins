@@ -4,11 +4,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+
+WORK = Path(os.environ.get("RC_WORK") or Path.home() / "rc-work")  # datasets, labels, captures, runs, weights
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from policy.corrector import grasp_features, identity_height, rank_features  # noqa: E402
@@ -147,9 +150,9 @@ def print_errors(skill, rows, preds, ys, rank_base, rank_model, subset):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--labels", type=Path, default=Path.home() / "rc-work/labels/labels.json")
-    ap.add_argument("--detections", type=Path, default=Path.home() / "rc-work/labels/real_detections.json")
-    ap.add_argument("--output", type=Path, default=Path.home() / "rc-work/weights-ik/ik/corrector.json")
+    ap.add_argument("--labels", type=Path, default=WORK / "labels/labels.json")
+    ap.add_argument("--detections", type=Path, default=WORK / "labels/real_detections.json")
+    ap.add_argument("--output", type=Path, default=WORK / "weights-ik/ik/corrector.json")
     args = ap.parse_args()
     labels = json.loads(args.labels.read_text())["labels"]
     det_rows = json.loads(args.detections.read_text())["rows"]

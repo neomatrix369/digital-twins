@@ -23,6 +23,7 @@ import argparse
 import base64
 import io
 import json
+import os
 import sys
 import urllib.request
 from pathlib import Path
@@ -30,7 +31,8 @@ from pathlib import Path
 import numpy as np
 
 # The bundle's engine dir must be importable. Pass --engine or keep this default.
-BUNDLE = Path("/home/salvina-zahir/Downloads/reality-check-contestant-pack/reality-check-practice")
+BUNDLE = Path(os.environ.get("RC_PACK") or Path(__file__).resolve().parents[2] / "contestant-pack")  # = scripts/pre_submit.py
+WORK = Path(os.environ.get("RC_WORK") or Path.home() / "rc-work")  # datasets, labels, captures, runs, weights
 ENGINE = BUNDLE / "engine"
 if str(ENGINE) not in sys.path:
     sys.path.insert(0, str(ENGINE))
@@ -157,7 +159,7 @@ def check_container(task_id: str, seed: int, out: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(Path.home() / "rc-work" / "captures"))
+    ap.add_argument("--out", default=str(WORK / "captures"))
     ap.add_argument("--seeds", default="0-7")
     ap.add_argument("--check", action="store_true", help="pixel-compare seed 0 of task 1 vs the container")
     args = ap.parse_args()
