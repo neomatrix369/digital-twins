@@ -54,7 +54,8 @@ class PolicyDispatchTest(unittest.TestCase):
             with self.subTest(length=length, kind=kind, pose=pose, accepts=accepts):
                 policy, obs = self.survey("Place the part in the tray.")
                 policy.measured = []
-                goal = {"part": {"xy": (0.6, -0.4), "length": length}, "seat": "tray", "kind": kind, "pose": pose}
+                goal = {"part": {"xy": (0.6, -0.4), "length": length}, "seat": "tray",
+                        "kind": kind, "pose": pose, "size": 16 if kind == "bolt" else 24}
                 with patch.object(scripted, "_rgb"), patch.object(scripted.planner, "plan_goals", return_value=[goal]), \
                         patch.object(policy, "_wide_look", return_value=False), \
                         patch.object(policy, "_goal_copy", return_value=[goal]), \
