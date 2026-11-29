@@ -15,6 +15,7 @@ top-down grasp of the washer's rim near the table -> carry -> lower over the bor
 from __future__ import annotations
 
 import math
+import os
 import re
 
 import cv2
@@ -41,6 +42,9 @@ SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's i
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
 MIN_STACK_SEAT_FIX = 0.002
 SMALL_WASHER_BOLT_CARRY_STEP = 0.008
+# small washer onto a standing bolt: the joint carry (integrate14) beat the 8 mm cartesian carry locally (enforce,
+# eval, s0-7): u14 3/8 vs 1/8, h18 6/8 vs 5/8, u15 7/8 both, 0 stops. RC_WASHER_BOLT_CART=1 restores the cartesian one
+SMALL_WASHER_BOLT_CART = os.environ.get("RC_WASHER_BOLT_CART", "0") == "1"
 SMALL_WASHER_PICK_ANGLES = (math.pi / 6, 0.0, -math.pi / 6)
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
@@ -290,7 +294,7 @@ def plan_place(q0, xy, bottom_z: float, size: int, slow: float = 0.003, *, on_bo
         return None
     q = up[-1] if up else q0
     dest = [*xy, CARRY_Z]
-    if size <= 20 and on_bolt:
+    if size <= 20 and on_bolt and SMALL_WASHER_BOLT_CART:
         cross = motion.cart_path(q, dest, R, step=SMALL_WASHER_BOLT_CARRY_STEP)
         if cross is not None and not all(inside(p) for p in cross):
             return None
