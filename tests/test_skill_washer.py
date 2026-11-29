@@ -123,6 +123,7 @@ def test_release_does_not_descend_if_grip_is_lost_during_carry(monkeypatch, grip
 def test_small_washer_carries_straight_over_a_bolt(monkeypatch, size, on_bolt, straight):
     q = np.zeros(6)
     steps = []
+    monkeypatch.setattr(washer, "SMALL_WASHER_BOLT_CART", True)   # the opt-in cartesian carry (RC_WASHER_BOLT_CART=1)
     monkeypatch.setattr(washer, "tool_yaw", lambda _: 0)
     monkeypatch.setattr(washer, "inside", lambda _: True)
     monkeypatch.setattr(washer.geom, "gripperframe", lambda _: np.eye(4))
@@ -136,3 +137,16 @@ def test_small_washer_carries_straight_over_a_bolt(monkeypatch, size, on_bolt, s
 
     assert washer.plan_place(q, (.5, -.1), -.1, size, on_bolt=on_bolt)
     assert (washer.SMALL_WASHER_BOLT_CARRY_STEP in steps) is straight
+
+
+def test_small_washer_onto_a_bolt_uses_the_joint_carry_by_default(monkeypatch):
+    q = np.zeros(6)
+    steps = []
+    monkeypatch.setattr(washer, "SMALL_WASHER_BOLT_CART", False)
+    monkeypatch.setattr(washer, "tool_yaw", lambda _: 0)
+    monkeypatch.setattr(washer, "inside", lambda _: True)
+    monkeypatch.setattr(washer.geom, "gripperframe", lambda _: np.eye(4))
+    monkeypatch.setattr(washer.motion, "move_to", lambda *_: [q])
+    monkeypatch.setattr(washer.motion, "cart_path", lambda *_, step=None: steps.append(step) or [q])
+    assert washer.plan_place(q, (.5, -.1), -.1, 20, on_bolt=True)
+    assert washer.SMALL_WASHER_BOLT_CARRY_STEP not in steps

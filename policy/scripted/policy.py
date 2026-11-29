@@ -24,6 +24,7 @@ from rc_sdk.policy import Policy
 from . import fallback, geom, ik, motion, perception, planner, skill_hole, skill_pocket, skill_washer
 from . import vlm_planner  # VLM goal planner hook: a no-op without /weights + GPU
 from . import goal_copy, perception_wide  # goal-copy / whole-table hook (emilija/goal-copy)
+from . import skill_hole_i14  # integrate14's tray-standing skill (M16 / M24 bolts standing in the tray)
 
 try:
     from ..safety import inside, limit_step
@@ -185,6 +186,8 @@ class ScriptedTray(Policy):
         self.done_goals: list = [] # {kind, seat} of the placed goals: the planner skips the wants they satisfied
         self.track: list = []      # xy of parts planned so far (nudged parts keep counting as goal parts)
         self.missed: list = []     # xy of missed grasps: an unordered multi-part plan tries the other part first
+        self.stand_ly = None       # a later goal stands a bolt in the tray: keep the rest of the tray free
+        self.tray_placed = []      # where this episode's tray parts were let go (skill_hole_i14 stands clear)
         self.vlm_ctx = None        # VLM hook: (step-0 views, goal views, step-0 joints)
         self.vlm_plan = None       # VLM hook: goals chosen at the first survey (False: the rule plan was kept)
         # >>> goal-copy / whole-table hook
@@ -432,9 +435,13 @@ class ScriptedTray(Policy):
     def _plan_place(self, grip: float) -> bool:
         fx, fy, fyaw = self.fixture
         tx, ty = self._tray_xy()
-        if (self.n_goals or 1) > 1:             # several parts for the tray: one half each, so they don't stack
+        if self.stand_ly is not None:           # a bolt will stand in the tray later: keep the rest of it free
+            dy = 0.085
+            tx, ty = tx - math.sin(fyaw) * dy, ty + math.cos(fyaw) * dy
+        elif (self.n_goals or 1) > 1:           # several parts for the tray: one half each, so they don't stack
             dy = -0.04 if self.placed % 2 == 0 else 0.04
             tx, ty = tx - math.sin(fyaw) * dy, ty + math.cos(fyaw) * dy
+        self.tray_placed.append((float(tx), float(ty)))
         yaw0 = _tool_yaw(self._last_q())
         small_washer = (self.goal and self.goal["seat"] == "tray" and self.goal["kind"] == "washer"
                         and planner.footprint(self.target) <= 0.052)
@@ -493,6 +500,17 @@ class ScriptedTray(Policy):
                 return
             self._say(f"{goal['seat']} skill declined")
         self._say(f"no skill for {goal['seat']}"); fallback.engage(self, obs, joints, goal)
+
+    @staticmethod
+    def _stand_tray_i14(goal) -> bool:
+        """A tray goal for a bolt standing on its head whose bolt reads M16 / M24: skill_hole_i14.run_tray_standing
+        (cloud: u06 7/8 vs 0/8, u07 6/8 vs 4/8). An M30 keeps main's skill_hole.run (h14 8/8)."""
+        if not (goal.get("seat") == "tray" and goal.get("kind") == "bolt" and goal.get("pose") == "standing"):
+            return False
+        size = goal.get("size")
+        if size not in (16, 24, 30):
+            size = int(skill_hole_i14.bore_for(goal["part"])[-2:])
+        return size in (16, 24)
 
     @staticmethod
     def _stand_tray(goal):
@@ -817,6 +835,17 @@ class ScriptedTray(Policy):
             self._say(f"plan ({self.placed}/{self.n_goals} placed): {planner.describe(goals)}")
             if goals:
                 self.goal = goals[0]
+            try:   # integrate14's tray-standing skill for M16 / M24 bolts (M30 stays on skill_hole.run)
+                if any(self._stand_tray_i14(g) for g in goals[1:]) and self.stand_ly is None and goals \
+                        and goals[0]["seat"] == "tray" and not self._stand_tray_i14(goals[0]):
+                    self.stand_ly = -0.085       # the earlier tray part goes to the far +y end of the tray
+                    self._say("a bolt stands in the tray later: the other part goes to the far end of the tray")
+                if goals and self._stand_tray_i14(goals[0]) \
+                        and skill_hole_i14.run_tray_standing(self, goals[0], obs, joints) is not False:
+                    return
+            except Exception as exc:  # never break the episode: drop its motion, fall through to main's dispatch
+                self._say(f"tray-standing (i14) error {exc!r}")
+                self.queue.clear(); self.skill = None; self.phase = "survey"
             if goals and (goals[0]["seat"] != "tray" or self._stand_tray(goals[0])):
                 self._plan_seat(goals[0], obs, joints, [g for g in goals[1:] if g["seat"] != "tray"], dets=dets); return
             if goals:
