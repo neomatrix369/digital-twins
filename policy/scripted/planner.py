@@ -697,13 +697,14 @@ def plan_goals(instruction: str, dets: list[dict], fixture_pose=None, goal_image
     original_evidence = ev
     if ev is not None and track:
         ev = _Tracked(ev, [tuple(xy) for xy in track])
-    wants = parse_instruction(instruction)
+    requested = parse_instruction(instruction)
     goals: list[dict] = []
     used: set = set()
     taken: set = {g["seat"] for g in done if g.get("seat") and g["seat"] != "tray"}
-    if not wants:
+    if not requested:
         return _from_evidence(dets, ev, taken, len(done))
-    wants = _remaining(wants, list(done))
+    wants = _remaining(requested, list(done))
+    tray_only = all(w.seat == "tray" and w.on is None for w in (wants or requested))
     # kinds the text names to move, plus kinds it excludes ("leave the nuts"): a fallback never takes either
     named = {w.kind for w in wants} | negated_kinds(instruction)
     if "only" in (instruction or "").lower().split():          # "place only the bolt": every other kind is excluded
@@ -720,7 +721,7 @@ def plan_goals(instruction: str, dets: list[dict], fixture_pose=None, goal_image
             slots[i] = _plan_want(w, dets, fixture_pose, ev, used, taken, fallback, named,
                                   negated_kinds(instruction),
                                   prefer_compact_nut=nut_first and i == 0)
-    if ev is not None:
+    if ev is not None and not tray_only:
         _fill_seats(wants, slots, dets, ev, used, taken, instruction)
     for sl in slots:
         goals += sl

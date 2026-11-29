@@ -291,6 +291,15 @@ class FakeEv:
     def filled(self, seats): return [s for s in seats if self.seat_change.get(s, 0) > 0.25]
 
 
+@pytest.mark.parametrize("part, seat", [("nut30", "hex_m30"), ("bolt24", "bore_m24")])
+def test_completed_tray_want_does_not_fill_fixture_seats(part, seat):
+    dets = scene(part)
+    ev = FakeEv((seat,), (part,))
+    done = [{"kind": "bolt", "seat": "tray"}]
+    assert planner.plan_goals("Put the bolt in the tray.", dets, FIX, evidence=ev, done=done) == []
+    assert [g["seat"] for g in planner.plan_goals("", dets, FIX, evidence=ev, done=done)] == [seat]
+
+
 def test_shadowed_shorter_tray_bolt_requires_a_stationary_larger_rival():
     short, large = scene("bolt16", "bolt24")
     sliver = dict(short, length=0.015, width=0.012)
