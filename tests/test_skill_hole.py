@@ -150,6 +150,25 @@ def test_carry_clears_fixture_rejects_low_tip_in_footprint():
         assert _carry_clears_fixture([np.zeros(6)], fixture, d=0.12, below=0.11, sigma=1.0) is True
 
 
+def test_lay_down_moves_the_tilted_pads_clear_of_the_fixture():
+    import math
+
+    from policy.scripted import perception, skill_hole as hole
+
+    fixture = (0.598, 0.043, math.radians(-75))
+    stationary = [(0.628, -0.314), (0.473, -0.429), (0.771, -0.178)]
+    grasp, tall = hole.plan_upright_grasp(
+        perception.SURVEY_Q, {"xy": (0.717, -0.084)}, "bore_m16", fixture, leaning=True,
+    )
+    lay = hole.plan_lay_down(grasp[-1][0], tall, "bore_m16", fixture, stationary)
+    assert lay
+    release = hole.geom.gripperframe(next(q for q, grip in lay if grip == 1.0))
+    points = hole._GRIPPER_PTS @ release[:3, :3].T + release[:3, 3]
+    for point in points:
+        if point[2] < hole.BLOCK_TOP_Z + hole.PAD_CLEAR:
+            assert hole.fixture_gap(fixture, point[:2]) >= hole.PAD_CLEAR
+
+
 def test_standing_tray_only_places_after_confirming_shank_regrasp():
     policy = Mock(queue=[])
     run = HoleRun(policy, {"part": {"length": 0.12}, "seat": "tray", "pose": "standing"})
