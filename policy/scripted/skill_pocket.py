@@ -19,6 +19,7 @@ import cv2
 import numpy as np
 
 from . import geom, ik, motion
+from .seat_refine import refine_seat
 
 TABLE_Z = -0.187
 # kit nuts: across flats, thickness (ISO 4032, engine manifest); pockets: the matching seat
@@ -567,11 +568,18 @@ def _look_pocket_and_insert(policy, obs, joints) -> None:
     if not view_settled(joints, st.look_q, getattr(policy, "placed", 0) > 0):
         policy._hold(3); return
     sx, sy, flat, _, _ = seat_pose(policy.fixture, st.seat)
-    m = measure_pocket(_rgb(obs), joints, (sx, sy), flat, st.seat)
+    rgb = _rgb(obs)
+    m = measure_pocket(rgb, joints, (sx, sy), flat, st.seat)
     min_shift = 0.0 if st.variant >= 2 else POCKET_MIN_SHIFT      # a retry trusts any good pocket fit
     ok = m is not None and m["score"] < POCKET_MAX_COST and min_shift < m["shift"] < POCKET_MAX_SHIFT
     policy._say(f"pocket: {st.seat} close-up {None if m is None else _fmt(m)} -> {'use' if ok else 'ignore'}")
-    _insert(policy, st, m["xy"] if ok else None)
+    xy = m["xy"] if ok else None
+    if ok and st.seat == "hex_m30" and st.target["kind"] == "nut_m30":
+        refined = refine_seat(rgb, joints, st.seat, policy.fixture)
+        if refined is not None and math.dist(refined[:2], (sx, sy)) < POCKET_MAX_SHIFT:
+            xy = refined[:2]
+            policy._say(f"pocket: {st.seat} refined centre {xy}")
+    _insert(policy, st, xy)
 
 
 def _insert(policy, st, xy) -> None:
