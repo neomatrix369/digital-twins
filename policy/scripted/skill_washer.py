@@ -49,7 +49,7 @@ SMALL_WASHER_PICK_ANGLES = (math.pi / 6, 0.0, -math.pi / 6)
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
 MAX_TRIES = 5             # parts looked at close up before giving up on finding the washer
-CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
+CLOSE_STEPS, OPEN_STEPS, SETTLE = 10, 8, 4
 ON_BOLT = re.compile(r"\bwashers?\b.*\b(onto|on to|on top of|over|on|down)\s+(?:the\s+|a\s+)?(?:standing\s+|upright\s+)?(bolt|screw)")
 
 

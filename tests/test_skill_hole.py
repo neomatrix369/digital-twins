@@ -88,7 +88,7 @@ def test_closeup_soft_contrast_recovers_truncated_bolt():
     run = HoleRun(policy, {"part": t0, "seat": "bore_m30"})
     run.look_q = np.zeros(6)
 
-    def fake_detect(rgb, joints, local=False, local_contrast=None):
+    def fake_detect(rgb, joints, local=False, local_contrast=None, **kwargs):
         if local_contrast == 20:
             return [full]
         return []
@@ -232,7 +232,7 @@ def test_laylook_soft_contrast_recovers_truncated_laid_bolt():
     run.look_q = np.zeros(6)
     run.lay_xy = np.asarray((0.684, -0.412), float)
 
-    def fake_detect(rgb, joints, local=False, local_contrast=None):
+    def fake_detect(rgb, joints, local=False, local_contrast=None, **kwargs):
         return [full] if local_contrast == 20 else [short]
 
     with patch("policy.scripted.skill_hole._rgb", return_value=np.zeros((10, 10, 3), np.uint8)), \

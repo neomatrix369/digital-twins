@@ -34,7 +34,7 @@ GRIP_OVERLAP = 0.013      # how much of the nut's height the pads hold (from its
 CARRY_Z = 0.15
 INSERT_DEPTH = 0.004      # nut bottom this far below the pocket top when we let go (inside the 4 mm lead-in)
 M30_INSERT_DEPTH = 0.007
-CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
+CLOSE_STEPS, OPEN_STEPS, SETTLE = 10, 8, 3
 SIXTY = math.pi / 3
 RATIO = 1.3               # part pixels: V over the local background median
 
@@ -250,6 +250,10 @@ def plan_insert(q0, fixture, kind: str, seat: str | None = None, slow: float = 0
     ty = tool_yaw(q0)
     yaw = nearest_yaw(flat, ty)
     R = ik.rot_topdown(yaw)
+    if kind == "nut_m30" and seat == "hex_m30" and xy is not None:
+        # The closed pads hold an M30 nut 0.7 mm along gripperframe +y from the tool axis.
+        # Compensate in the rotated tool frame, rather than shifting the measured pocket.
+        sx, sy = np.asarray([sx, sy]) - .0007 * R[:2, 1]
     p = geom.gripperframe(q0)[:3, 3]
     q = np.asarray(q0, float)
     out = []
@@ -337,7 +341,7 @@ def plan_knock(q0, nut: dict, fixture, travel: float = 0.07):
     if a1 is None:
         return None, None
     out += _steps(a1, 0.0)
-    for target, step in (([start[0], start[1], z], 0.008), ([end[0], end[1], z], 0.004), ([end[0], end[1], LOOK_Z], 0.008)):
+    for target, step in (([start[0], start[1], z], None), ([end[0], end[1], z], 0.004), ([end[0], end[1], LOOK_Z], None)):
         p = motion.cart_path(out[-1][0], target, R, step=step)
         if p is None:
             return None, None
@@ -568,7 +572,8 @@ def _look_pocket_and_insert(policy, obs, joints) -> None:
         policy._hold(3); return
     sx, sy, flat, _, _ = seat_pose(policy.fixture, st.seat)
     m = measure_pocket(_rgb(obs), joints, (sx, sy), flat, st.seat)
-    min_shift = 0.0 if st.variant >= 2 else POCKET_MIN_SHIFT      # a retry trusts any good pocket fit
+    precise = st.target["kind"] == "nut_m30" and st.seat == "hex_m30"
+    min_shift = 0.0 if st.variant >= 2 or precise else POCKET_MIN_SHIFT
     ok = m is not None and m["score"] < POCKET_MAX_COST and min_shift < m["shift"] < POCKET_MAX_SHIFT
     policy._say(f"pocket: {st.seat} close-up {None if m is None else _fmt(m)} -> {'use' if ok else 'ignore'}")
     _insert(policy, st, m["xy"] if ok else None)
@@ -639,6 +644,11 @@ def _pocket_model(seat: str, n: int = 24) -> list[tuple[np.ndarray, float]]:
 def measure_pocket(rgb: np.ndarray, joints, xy_guess, flat_yaw: float, seat: str, span: float = 0.008):
     """Fit the pocket's hex edges (chamfer matching on Canny edges) near the expected pose. Returns
     {xy, flat_yaw, score (mean edge distance, px), shift (m)} or None."""
+    if seat == "hex_m30":
+        from .pocket_edges import measure
+        precise = measure(rgb, joints, xy_guess, flat_yaw, seat)
+        if precise is not None:
+            return precise
     T, f = geom.wrist_camera(joints), geom.focal("wrist")
     grey = cv2.GaussianBlur(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY), (3, 3), 0)
     edges = cv2.Canny(grey, 30, 90)
