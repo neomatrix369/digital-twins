@@ -861,21 +861,15 @@ class ScriptedTray(Policy):
             if self.n_goals and self.placed >= self.n_goals:
                 self.phase = "done"; return
             # the planner found nothing: the previous word-matching path
-            if washer_stack:
-                self.phase = "done"; return
             if "tray" not in text.replace("nearer the tray", ""):
                 if plan_in_twin is not None and ("hole" in text or "pocket" in text):
                     self._plan_fixture(obs, joints); return
-                self._say(f"no fixture goal ({text[:60]!r})"); fallback.engage(self, obs, joints); return
-            if any(w.seat != "tray" or w.select in planner.SIZE_SELECTORS or w.size is not None
-                   for w in planner.parse_instruction(text)):
-                self._say("tray fallback cannot confirm the requested part"); self.phase = "done"; return
+                self._say(f"not a tray task ({text[:60]!r})"); fallback.engage(self, obs, joints); return
             if self.todo is None or "planned" in self.todo:
                 self.todo = _kinds(text)[: len(self.todo)] if self.todo else _kinds(text)
             if not self.todo:
                 self.phase = "done"; return
-            self.target = choose_target([d for d in dets if not fallback._stays(self, d)],
-                                        text, self.todo[0], self._tray_xy())
+            self.target = choose_target(dets, text, self.todo[0], self._tray_xy())
             self._pick_target(text, dets, joints)
         elif self.phase == "wide":                 # goal-copy / whole-table hook
             self._wide_step(obs, joints)

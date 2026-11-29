@@ -159,9 +159,6 @@ def engage(p, obs, joints, goal=None) -> None:
             det = None
         if det is not None and fb["tries"] < MAX_TRIES:
             seat = seat_for(job, det)
-            if not _may_carry(p, det, seat):
-                fb["jobs"].pop(0); fb["tries"] = 0
-                continue
             p.target, fb["seat"] = det, seat
             if math.dist(det["xy"], seat_xy(p.fixture, seat)) < LEAVE_NEAR:
                 p._say(f"fallback: {job['kind']} at {np.round(det['xy'], 3).tolist()} is already by {seat}; leaving it")
@@ -299,8 +296,6 @@ def next_goal(p, goal, goals=()):
 def _engage_goal(p, obs, joints, goal) -> None:
     from .policy import _rgb
     fb, seat, det = p.fb, goal["seat"], goal["part"]
-    if seat is None or goal.get("reacquire"):  # no fixed seat or partial silhouette: skip fallback carry
-        p.phase = "done"; return
     tries = fb.setdefault("goal_tries", {}).get(seat, 0)
     from .planner import _kind_of           # a missed grasp or a skill may have moved it: re-find it near where it was
     dets = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
@@ -308,8 +303,6 @@ def _engage_goal(p, obs, joints, goal) -> None:
     near = min(same, key=lambda d: math.dist(d["xy"], det["xy"]), default=None)
     if near is not None and math.dist(near["xy"], det["xy"]) < REFIND:
         det = goal["part"] = near
-    if not _may_carry(p, det, seat):
-        p.phase = "done"; return
     fb["goal"], p.target, fb["seat"] = goal, det, seat
     near = p.fixture is not None and seat != "tray" and math.dist(det["xy"], seat_xy(p.fixture, seat)) < LEAVE_NEAR
     if p.fixture is not None and tries < MAX_TRIES and not near and p._plan_pick(joints):   # a tray goal is never in the tray
@@ -320,19 +313,6 @@ def _engage_goal(p, obs, joints, goal) -> None:
     p.placed += 1; fb["goal"] = None          # give this goal up; the planner moves on (stops once all are counted)
     fb.setdefault("abandoned", set()).add(seat)
     p.phase = "survey"
-
-
-def _may_carry(p, det, seat) -> bool:
-    """Protect placements already made from an unconfirmed generic fixture carry."""
-    from .planner import MOVED
-
-    if seat == "tray" or not (p.placed > 0 or p.done_goals or p.fb.get("released")):
-        return True
-    ev = p.evidence
-    if ev is not None and ev.part_change(det) >= MOVED and ev.filled([seat]):
-        return True
-    p._say(f"fallback: skipping unconfirmed carry to {seat} after a release")
-    return False
 
 
 def _stays(p, det) -> bool:
@@ -372,7 +352,6 @@ def step(p, obs, joints) -> None:
             if p.fb.get("goal") is not None:          # a planner goal: count it and hand back to the planner
                 p.placed += 1; p.fb["goal"] = None; p.fb["to_planner"] = True
             else:
-                p.fb["released"] = True            # a text-only release does not increment placed
                 p.fb["jobs"].pop(0); p.fb["tries"] = 0
         else:
             p._say(f"fallback: grasp missed (gripper {grip:.2f})")
