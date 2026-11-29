@@ -254,6 +254,14 @@ def _review(p, obs, joints) -> None:
         missing = []
         complete = not (p.todo or placed < n)
     p._say(f"check: goal seats {seats} filled {sorted(ok)}; placed {placed}/{n}; round {fb['rounds']}")
+    if complete and not fb.get("partial") and step <= RETRY_UNTIL and placed:
+        try:      # a finished task ends the episode: still running with a named part unplaced means it was not seen
+            if p._look_for_missing((obs.get("instruction") or "").lower(), dets, joints):
+                p.todo = None
+                _cap_tries(p, 3)
+                return
+        except Exception as exc:  # never break the episode
+            p._say(f"missing-part look error {exc!r}")
     if complete or fb.get("partial"):
         fb["final"] = True; p.phase = "done"; return
     text = (obs.get("instruction") or "").lower()
