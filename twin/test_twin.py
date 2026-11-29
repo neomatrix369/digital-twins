@@ -42,6 +42,34 @@ class PolicyDispatchTest(unittest.TestCase):
             policy._step(obs)
         self.assertEqual(policy.phase, "check")
 
+    def test_short_standing_tray_goal_dispatch(self):
+        for length, kind, pose, accepts, expected in (
+            (0.067, "bolt", "standing", True, "short"),
+            (0.075, "bolt", "standing", True, "short"),
+            (0.076, "bolt", "standing", True, "seat"),
+            (0.067, "bolt", "standing", False, "tray"),
+            (0.067, "bolt", None, True, "tray"),
+            (0.067, "nut", "standing", True, "tray"),
+        ):
+            with self.subTest(length=length, kind=kind, pose=pose, accepts=accepts):
+                policy, obs = self.survey("Place the part in the tray.")
+                policy.measured = []
+                goal = {"part": {"xy": (0.6, -0.4), "length": length}, "seat": "tray", "kind": kind, "pose": pose}
+                with patch.object(scripted, "_rgb"), patch.object(scripted.planner, "plan_goals", return_value=[goal]), \
+                        patch.object(policy, "_wide_look", return_value=False), \
+                        patch.object(policy, "_goal_copy", return_value=[goal]), \
+                        patch.object(scripted.skill_hole, "run_tray_standing", return_value=accepts) as short, \
+                        patch.object(policy, "_plan_seat") as seat, \
+                        patch.object(policy, "_plan_pick", return_value=True) as tray, \
+                        patch.object(policy, "_fmt"):
+                    policy._step(obs)
+                self.assertEqual(short.called, expected == "short" or not accepts)
+                self.assertEqual(seat.called, expected == "seat")
+                self.assertEqual(tray.called, expected == "tray")
+                if short.called:
+                    short.assert_called_once()
+                    self.assertIs(short.call_args.args[1], goal)
+
     def test_manifest_policy_loads_without_mujoco(self):
         subprocess.run(
             [sys.executable, "-c", """

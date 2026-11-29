@@ -22,9 +22,9 @@ import numpy as np
 from . import geom, ik, motion
 
 try:
-    from ..safety import inside as _safe
+    from ..safety import inside as _safe, joint_origins
 except ImportError:  # pragma: no cover
-    from policy.safety import inside as _safe
+    from policy.safety import inside as _safe, joint_origins
 
 TABLE_Z = -0.187
 GRASP_Z_M16 = -0.0473      # gripperframe height that grasps a lying M16 (head on a flat, axis 12 mm up)
@@ -113,8 +113,8 @@ def _hold(path, q, n, g):
 
 
 def plan_grasp(q0, det: dict, bore: str | None = None, head_flip: bool = False, other_heading: bool = False,
-               z_off: float = 0.0):
-    """Top-down grasp on the bolt head. Returns (waypoints, info) or None. `info` carries what plan_insert needs."""
+               z_off: float = 0.0, *, at_tip: float | None = None):
+    """Top-down grasp on the bolt head, or on the shank `at_tip` metres from its tip."""
     bore = bore or bore_for(det)
     b = BOLTS[bore]
     hd = det["head_yaw"] + (math.pi if head_flip else 0.0)
@@ -122,12 +122,16 @@ def plan_grasp(q0, det: dict, bore: str | None = None, head_flip: bool = False, 
     key = "tail_end" if head_flip else "head_end"      # flipped: the head is at the other end of the footprint
     head_end = np.asarray(det[key], float) if key in det else np.asarray(det["xy"], float) + h * 0.5 * det["length"]
     gx, gy = head_end - h * (0.5 * b["head"] + GRASP_IN)
+    if at_tip is not None:
+        tkey = "head_end" if head_flip else "tail_end"
+        tip_end = np.asarray(det[tkey], float) if tkey in det else np.asarray(det["xy"], float) - h * 0.5 * det["length"]
+        gx, gy = tip_end + h * at_tip
     # fingers across the bolt; of the two symmetric headings take the one with the head along the gripper's +x
     # (sigma = +1): the re-oriented, head-up pose is then reachable for every bore and fixture yaw we tried
     yaws = sorted((hd + math.pi / 2, hd - math.pi / 2), key=lambda v: -float(ik.rot_topdown(v)[:2, 0] @ h))
     if other_heading:          # retry: the other symmetric heading first (sigma -1)
         yaws = yaws[::-1]
-    axis_h = 0.5 * b["af"]                                     # head lies on a flat
+    axis_h = 0.5 * b["af"] if at_tip is None else 0.5 * b["d"] + 0.001
     z = GRASP_Z_M16 + (axis_h - 0.012) + z_off
     for yaw in yaws:     # sigma = +1 first; the other heading when that path would leave the safety limits
         R = ik.rot_topdown(yaw)
@@ -145,6 +149,8 @@ def plan_grasp(q0, det: dict, bore: str | None = None, head_flip: bool = False, 
     # d: gripperframe -> bolt axis along the approach; grasp_u: grasp point above the bearing face (under the head)
     info = dict(bore=bore, sigma=sigma, d=float(z - (TABLE_Z + axis_h)), grasp_u=0.5 * b["head"] - GRASP_IN,
                 head_yaw=hd, xy=(float(gx), float(gy)), z=float(z), R=R, probes=0)
+    if at_tip is not None:
+        info["at_tip"] = at_tip
     return path, info
 
 
@@ -269,8 +275,8 @@ def _final_qs(q, P, R, n_max: int = 4):
     return sorted(sols, key=lambda v: float(np.abs(v - q).max()))
 
 
-def _joint_move_safe(q0, q1):
-    path = motion.joint_path(q0, q1)
+def _joint_move_safe(q0, q1, max_step: float = motion.MAX_JOINT_STEP):
+    path = motion.joint_path(q0, q1, max_step)
     return path if all(_safe(p) for p in path) else None
 
 
@@ -477,10 +483,11 @@ def _carry_clears_fixture(carry, fixture, d: float, below: float, sigma: float) 
 
 
 def _chain(q, qh, P, R, z_high, z_pre, z_rel, insert_step: float = INSERT_STEP,
-           fixture=None, d: float = 0.0, below: float = 0.0, sigma: float = 1.0):
+           fixture=None, d: float = 0.0, below: float = 0.0, sigma: float = 1.0, *,
+           carry_step: float = motion.MAX_JOINT_STEP):
     """carry (joint move to qh), down to the pre-insert height, slow insert, retreat up; None if any part is unsafe."""
     ok = lambda path: path is not None and all(_safe(p) for p in path)
-    carry = _joint_move_safe(q, qh)
+    carry = _joint_move_safe(q, qh, carry_step)
     if carry is None:
         return None
     if fixture is not None and not _carry_clears_fixture(carry, fixture, d, below, sigma):
@@ -1166,3 +1173,296 @@ def run(policy, goal: dict, obs, joints, trust_seat: bool = True) -> bool:
     Queues motion on `policy` and sets policy.phase = "skill" (policy.skill = the runner). Returns False, touching
     nothing, when it declines (a bolt against the fixture: leaning on its head, not lying) - fall back then."""
     return HoleRun(policy, goal, trust_seat).start(obs, joints)
+
+
+MIN_FRAGMENT = 0.015      # a visible piece of the bolt this long can be it (the fixture can hide the rest)
+NUT_RATIO = 1.35          # length / width below this (and >= 30 mm long): a nut / washer face, never the bolt
+
+
+def bolt_like(d: dict, bolt: str) -> bool:
+    """Could this detection be (a visible piece of) a lying `bolt`? Not a ring, not a nut-shaped blob, not wider
+    than the bolt's head seen at a slant."""
+    if d["hole"] >= 0.05 or d["length"] < MIN_FRAGMENT:
+        return False
+    ratio = d["length"] / max(d["width"], 1e-3)
+    if ratio < NUT_RATIO and d["length"] >= 0.03:
+        return False
+    return d["width"] <= 1.5 * BOLTS[bolt]["af"] + 0.010
+
+
+# ===================================================================== a bolt standing on its head in the tray
+HEAVY_TRAY_CARRY_STEP = 0.012
+TRAY_FLOOR_Z = -0.183      # tray floor (base frame)
+STAND_FROM_TIP = 0.018     # grasp the shank this far from the tip: the whole bolt hangs below the pads, head down
+STAND_DROP = 0.02          # head this far above the tray floor at release (it drops onto its head and stands)
+# approach headings from the fixture's +x (gripper body back over the tray's open side, never over the block)
+STAND_DPSI = (0, 30, -30, 60, -60, 90, -90, 15, -15, 45, -45, 75, -75, 105, -105, 120, -120)
+
+
+def tray_xy(fixture) -> np.ndarray:
+    fx, fy, fyaw = fixture
+    lx, ly = geom.G()["seats_in_fixture_frame"]["tray"]["local_xy"]
+    c, s_ = math.cos(fyaw), math.sin(fyaw)
+    return np.array([fx + c * lx - s_ * ly, fy + s_ * lx + c * ly])
+
+
+TRAY_RIM_Z = -0.165        # tray wall top; the fixture block is far higher but the arm never goes over it here
+WRIST_R = 0.055            # UR wrist link radius about its joint origins
+BODY_R = 0.05              # gripper body radius about its axis
+STAND_FINGER_Y = 0.06      # finger reach either side when released partly open (STAND_OPEN)
+STAND_OPEN = 0.55          # gripper command at the tray release: wide enough for a shank, fingers clear the block
+TRAY_INNER_X0 = -0.121     # tray inner front wall, fixture x (m); the block face is at -0.026
+STAND_LY = (0.0, -0.04, 0.04, -0.06, 0.06, -0.08, 0.08)   # spots along the tray's long side (fixture y), centre first
+
+
+def _stand_deficit(q, fixture) -> float:
+    """How far (m) the arm at q dips below what it must clear when the gripper lies horizontal over the tray: the
+    wrist links and the gripper body, each over the fixture footprint (tray rim) or the open table, + 1 cm."""
+    o = joint_origins(q)
+    T = geom.gripperframe(q)
+    body = [T[:3, 3] + T[:3, :3] @ np.array([x, y, z]) for z in (-0.13, -0.06, 0.0)
+            for x in (-BODY_R, BODY_R) for y in (-BODY_R, BODY_R)]
+    fingers = [T[:3, 3] + T[:3, :3] @ np.array([x, y, z]) for z in (0.09, 0.135)
+               for x in (-0.02, 0.02) for y in (-STAND_FINGER_Y, STAND_FINGER_Y)]
+    pts = [(o[k], WRIST_R) for k in (3, 4, 5)] + [(p, 0.0) for p in body + fingers]
+    fx, fy, fyaw = fixture
+    c, s_ = math.cos(fyaw), math.sin(fyaw)
+    worst = 0.0
+    for p, r in pts:
+        dx, dy = p[0] - fx, p[1] - fy
+        lx, ly = c * dx + s_ * dy, -s_ * dx + c * dy               # fixture frame
+        m = r + 0.01
+        if -0.026 - m <= lx <= 0.125 + m and abs(ly) <= 0.115 + m:
+            floor = BLOCK_TOP_Z                                     # the raised block (holes, pockets)
+        elif abs(lx) <= 0.125 + m and abs(ly) <= 0.115 + m:
+            floor = TRAY_RIM_Z                                      # the tray and its walls
+        else:
+            floor = TABLE_Z
+        worst = max(worst, floor + 0.01 - (p[2] - r))
+    return worst
+
+
+def plan_tray_stand(q0, info: dict, fixture, avoid=()):
+    """Holding a bolt by the shank near its tip (just grasped, gripper top-down): lift, turn the gripper horizontal
+    with the head DOWN (the bolt hangs below the pads), lower it over the tray centre and let go with the head
+    STAND_DROP above the floor - or higher when the wrist / gripper body (level with the grasp, behind it) would
+    otherwise reach the tray rim or the table (short bolts: M16, M24). The approach heading with the lowest
+    release is used. Waypoints or None."""
+    b = BOLTS[info["bore"]]
+    L = b["length"] + b["head"]
+    # stand it near the tray's front wall (head corner + 8 mm off it), as far from the block face as it goes:
+    # the gripper lies horizontal beside the bolt and must not reach the block
+    fx, fy, fyaw = fixture
+    lx0 = TRAY_INNER_X0 + b["af"] / math.sqrt(3.0) + 0.008
+    c_, s_ = math.cos(fyaw), math.sin(fyaw)
+    # along the tray's long side; front row first (away from the block), then 1.5 cm further in
+    spots = [(fx + c_ * lx - s_ * ly, fy + s_ * lx + c_ * ly) for lx in (lx0, lx0 + 0.015) for ly in STAND_LY]
+    clear = b["af"] / math.sqrt(3.0) + 0.030      # from parts already in the tray (a nut placed first, ...)
+    spots = [p for p in spots if all(math.dist(p, a) > clear for a in avoid)] or spots
+    d = info["d"]
+    below = L - (info.get("at_tip") or STAND_FROM_TIP)              # grasp point above the head bottom
+    z_rel0 = TRAY_FLOOR_Z + STAND_DROP + below      # the tip is found to ~1 cm: never push the head on the floor
+    q = np.asarray(q0, float)
+    T = geom.gripperframe(q)
+    z_lift = max(CARRY_Z, z_rel0 + 0.12)
+    up = motion.cart_path(q, list(T[:2, 3]) + [z_lift], T[:3, :3])
+    if up is None or not all(_safe(p) for p in up):
+        return None
+    q = up[-1] if up else q
+    sig = info["sigma"]
+    cands = []
+    for k, (cx, cy) in enumerate(spots):
+        for dpsi in STAND_DPSI:
+            psi = fixture[2] + math.radians(dpsi)
+            a = np.array([math.cos(psi), math.sin(psi), 0.0])
+            x = np.array([0.0, 0.0, sig])
+            R_up = np.column_stack([x, np.cross(a, x), a]) @ _ry(-sig * _lying_tilt(info["bore"]))
+            R = _exp(a * math.pi) @ R_up                            # head down, same approach
+            P = (lambda R_, cx_, cy_: (lambda z: np.array([cx_, cy_, z]) - d * R_[:, 2]))(R, cx, cy)
+            qr = ik.solve(P(z_rel0), R, q, iters=200)
+            if qr is None or not _safe(qr):
+                continue
+            lift = _stand_deficit(qr, fixture)
+            if lift > 0.06:                                         # a drop beyond ~8 cm would not stand
+                continue
+            cands.append((lift + 0.001 * k, dpsi, R, P))
+    for lift0, dpsi, R, P in sorted(cands, key=lambda c: c[0])[:8]:
+        for qh in _final_qs(q, P(max(CARRY_Z, z_rel0 + lift0 + 0.06)), R):
+            # the arm's configuration (wrist height) depends on the IK branch: re-measure on the real release pose
+            lift, chain = lift0, None
+            for _ in range(3):
+                z_rel = z_rel0 + lift
+                z_pre = z_rel + 0.04
+                z_high = max(CARRY_Z, z_pre + 0.02)
+                chain = _chain(q, qh, P, R, z_high, z_pre, z_rel,
+                               carry_step=HEAVY_TRAY_CARRY_STEP if info["bore"] == "bore_m30" else motion.MAX_JOINT_STEP)
+                if chain is None:
+                    break
+                more = _stand_deficit((chain[2] or chain[1] or chain[0])[-1], fixture)
+                if more <= 0.002:
+                    break
+                lift += more + 0.003
+                chain = None
+            if chain is None or lift > 0.07:
+                continue
+            carry, down, ins, ret = chain
+            qr = (ins or down or carry)[-1]
+            info["dpsi"], info["stand_drop"] = dpsi, STAND_DROP + lift
+            out = [(p, 0.0) for p in up + carry + down + ins]
+            _hold(out, qr, SETTLE_STEPS, 0.0)
+            _hold(out, qr, OPEN_STEPS + 4, STAND_OPEN)
+            return out + [(p, STAND_OPEN) for p in ret]
+    return None
+
+
+class TrayStandRun(HoleRun):
+    """A bolt -> standing on its head in the tray. Same look / upright handling as the hole skill; the grasp is on
+    the shank near the tip (probed toward the tip until the end is found), the placement plan_tray_stand."""
+
+    def start(self, obs, joints) -> bool:
+        from . import perception
+        try:                                  # the survey view: parts already in the tray, to stand clear of
+            fx, fy, fyaw = self.p.fixture
+            c_, s_ = math.cos(fyaw), math.sin(fyaw)
+            self.tray_avoid = []
+            for d in perception.detect_parts(_rgb(obs), joints):
+                dx, dy = d["xy"][0] - fx, d["xy"][1] - fy
+                lx, ly = c_ * dx + s_ * dy, -s_ * dx + c_ * dy
+                if TRAY_INNER_X0 - 0.01 < lx < -0.02 and abs(ly) < 0.12 and math.dist(d["xy"], self.det["xy"]) > 0.03:
+                    self.tray_avoid.append(tuple(d["xy"]))
+            # the policy's own tray slots for the parts it placed before (tray centre -+4 cm along the tray)
+            placed = getattr(self.p, "tray_placed", None)
+            if placed:
+                self.tray_avoid += [tuple(xy) for xy in placed]
+            elif (getattr(self.p, "n_goals", None) or 1) > 1:
+                tx, ty = tray_xy(self.p.fixture)
+                for k in range(getattr(self.p, "placed", 0) or 0):
+                    dy = -0.04 if k % 2 == 0 else 0.04
+                    self.tray_avoid.append((tx - s_ * dy, ty + c_ * dy))
+            if self.tray_avoid:
+                self.say(f"already in the tray: {[[round(v, 3) for v in a] for a in self.tray_avoid]}")
+        except Exception:                     # perception trouble must not stop the skill
+            self.tray_avoid = []
+        return super().start(obs, joints)
+
+    def __init__(self, policy, goal: dict):
+        super().__init__(policy, {**goal, "seat": None}, trust_seat=False)
+        size = goal.get("size")
+        self.bore = {16: "bore_m16", 24: "bore_m24", 30: "bore_m30"}.get(size, bore_for(self.det))
+        self.seat = "tray"
+        self.tip_found = False
+
+    def _look(self, obs, joints, grip):
+        super()._look(obs, joints, grip)      # ends in self._grasp (our override)
+        self.seat = "tray"
+
+    def _grasp(self, det, head_flip: bool = False):
+        if self.bore == "tray" or self.bore not in BOLTS:
+            self.bore = bore_for(det)
+        g = plan_grasp(self.p._last_q(), det, self.bore, head_flip=head_flip,
+                       at_tip=STAND_FROM_TIP + (0.0 if self.tip_found else 0.006))
+        self.say(f"bolt {[round(v, 3) for v in det['xy']]} -> standing in the tray; head "
+                 f"{math.degrees(det['head_yaw']):.0f} deg; tip grasp plan {'ok' if g else 'FAILED'}")
+        if g is None:
+            self._back_to_survey("no grasp plan"); self._count_try(); return
+        path, self.info = g
+        self._count_try()
+        self.push(path)
+        self.state = "check"
+
+    def _check(self, obs, joints, grip):
+        info = self.info
+        c = classify_grip(grip, info["bore"])
+        self.say(f"gripper {grip:.3f} (~{grip_width(grip) * 1000:.0f} mm) at the tip end: "
+                 f"{'nothing' if c is None else ('M' + c[0][-2:] + (' head' if c[1] else ' shank'))}, probes {info['probes']}")
+        h = np.array([math.cos(info["head_yaw"]), math.sin(info["head_yaw"])])
+        if c is not None and c[1]:                     # a head: this is the head end; the tip is the other end
+            self.push(plan_release(self.p._last_q(), info))
+            if self._tries() < MAX_TRIES + 1:
+                # the head is here (we probed toward it): the tip is a bolt length the other way
+                b = BOLTS[c[0]]
+                # first grasp: the presumed tip end is the head; probing: we moved toward the presumed tip and met
+                # the head. Either way the head lies opposite to the presumed head direction.
+                toward = _wrap(info["head_yaw"] + math.pi)
+                p = np.array([math.cos(toward), math.sin(toward)])
+                tip = np.asarray(info["xy"]) - p * (b["length"] + 0.5 * b["head"])
+                self.bore = c[0]
+                self.det = det_from_tip(tip, toward, c[0], self.det)
+                self.tip_found = False
+                # we know where the head is: look again close up there for the bolt's real axis
+                self.head_at = np.asarray(info["xy"], float)
+                look = inspect_path(self.p._last_q(), self.head_at)
+                if look is not None:
+                    self.say(f"that was the head (at {np.round(self.head_at, 3).tolist()}): looking at it close up")
+                    self.push([(q, 1.0) for q in look]); self.p._hold(4, 1.0)
+                    self.look_q = look[-1]
+                    self.state = "headlook"; return
+                self.say(f"that was the head: the tip is about {np.round(tip, 3).tolist()}"); self._grasp(self.det); return
+            self._release_and_survey("head where the tip should be; looking again"); return
+        if c is not None and not self.tip_found:       # on the shank: probe toward the tip until it ends
+            set_bolt(info, c[0]); self.bore = c[0]
+            if info["probes"] < math.ceil((BOLTS[c[0]]["length"] + 0.02) / PROBE_STEP):
+                tip_dir = {**info, "head_yaw": _wrap(info["head_yaw"] + math.pi)}
+                probe = plan_probe(self.p._last_q(), tip_dir)
+                if probe is not None:
+                    info.update(xy=tip_dir["xy"], probes=tip_dir["probes"])
+                    self.say("on the shank; probing toward the tip")
+                    self.push(probe); return
+        if c is None and info["probes"] > 0 and not self.tip_found:
+            # shank, then nothing one probe toward the tip: the tip is behind the empty pads
+            tip = np.asarray(info["xy"]) + h * (0.5 * PROBE_STEP + PAD_HALF)
+            self.push(plan_release(self.p._last_q(), info))
+            det = det_from_tip(tip, info["head_yaw"], info["bore"], self.det)
+            self.det, self.tip_found = det, True
+            self.say(f"tip at {np.round(tip, 3).tolist()}: grasping {STAND_FROM_TIP * 1000:.0f} mm from it")
+            self._grasp(det); return
+        if c is None or not self.tip_found:
+            self._release_and_survey("no shank in the grip; looking again"); return
+        set_bolt(info, c[0]); self.bore = c[0]
+        plan = plan_tray_stand(self.p._last_q(), info, self.p.fixture, getattr(self, "tray_avoid", ()))
+        if plan is None:
+            self._release_and_survey("no tray placement plan"); return
+        from . import perception
+        self.push(plan)
+        self.p._push(motion.joint_path(self.p._last_q(), perception.SURVEY_Q), 1.0); self.p._hold(6, 1.0)
+        self.state = "done"
+
+    def _headlook(self, obs, joints, grip):
+        """Close-up above the head we just touched: the bolt is the bolt-like blob with an end at the head; its other
+        end is the tip."""
+        from . import perception
+        if np.abs(joints - self.look_q).max() > 0.01:
+            self.p._hold(3); return
+        best = None
+        for d in perception.detect_parts(_rgb(obs), joints, local=True):
+            if not bolt_like(d, self.bore) or "head_end" not in d:
+                continue
+            ends = [np.asarray(d["head_end"]), np.asarray(d["tail_end"])]
+            near_end = min(range(2), key=lambda k: np.linalg.norm(ends[k] - self.head_at))
+            if np.linalg.norm(ends[near_end] - self.head_at) > 0.035:
+                continue
+            if best is None or d["length"] > best[0]["length"]:
+                best = (d, near_end)
+        if best is None:
+            self.say("no bolt with an end at the head in the close-up; using the estimate")
+            self._grasp(self.det); return
+        d, near_end = best
+        d = dict(d)
+        if near_end == 1:                     # the detector's tail end is where the head is: swap
+            d["head_end"], d["tail_end"] = d["tail_end"], d["head_end"]
+            d["head_yaw"] = _wrap(d["head_yaw"] + math.pi)
+        self.say(f"bolt from the head {np.round(self.head_at, 3).tolist()} along {math.degrees(d['head_yaw'] + math.pi):.0f} deg "
+                 f"(len {d['length']:.3f})")
+        self.det = d
+        self._grasp(d)
+
+    def _done(self, obs, joints, grip):
+        self.say(f"M{self.info['bore'][-2:]} bolt released standing in the tray (head {self.info.get('stand_drop', 0) * 1000:.0f} mm "
+                 f"above the floor, heading {self.info.get('dpsi')})")
+        self._finish()
+
+
+def run_tray_standing(policy, goal: dict, obs, joints) -> bool:
+    """A tray goal with pose "standing" (a bolt on its head in the tray). Queues motion and sets policy.phase =
+    "skill" like run(); False (touching nothing) when it declines."""
+    return TrayStandRun(policy, goal).start(obs, joints)
