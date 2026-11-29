@@ -820,13 +820,22 @@ class HoleRun:
         self.p._push(motion.joint_path(self.p._last_q(), perception.SURVEY_Q), 1.0); self.p._hold(6, 1.0)
         self.state = "resurvey"
 
+    def _moved_bolt_detections(self, dets):
+        dets = [d for d in dets if all(math.dist(d["xy"], xy) > 0.065 for xy in self.stationary)]
+        if not self.trust_seat or self.stand_in_tray or self.refine_bore:
+            return dets
+        expected = BOLTS[self.bore]["length"] + BOLTS[self.bore]["head"]
+        bigger = min((b["length"] + b["head"] for b in BOLTS.values() if b["length"] + b["head"] > expected),
+                     default=math.inf)
+        cap = 0.5 * (expected + bigger)
+        return [d for d in dets if d["length"] <= cap]
+
     def _laylook(self, obs, joints, grip):
         """Close-up at the predicted landing spot of a laid-down bolt; the survey pose is the fallback."""
         from . import perception
         if np.abs(joints - self.look_q).max() > 0.01:
             self.p._hold(3); return
-        dets = perception.detect_parts(_rgb(obs), joints, local=True)
-        dets = [d for d in dets if all(math.dist(d["xy"], xy) > 0.065 for xy in self.stationary)]
+        dets = self._moved_bolt_detections(perception.detect_parts(_rgb(obs), joints, local=True))
         hit = pick_moved_bolt(dets, self.lay_xy, self.bore, self.p.fixture, 0.14, getattr(self, "head_dir", None))
         if hit is None:
             self.say(f"laid bolt not in the close-up at {np.round(self.lay_xy, 3).tolist()} "
@@ -849,8 +858,7 @@ class HoleRun:
         from . import perception
         if np.abs(joints - np.asarray(perception.SURVEY_Q)).max() > 0.01:
             self.p._hold(3); return
-        dets = perception.detect_parts(_rgb(obs), joints)
-        dets = [d for d in dets if all(math.dist(d["xy"], xy) > 0.065 for xy in self.stationary)]
+        dets = self._moved_bolt_detections(perception.detect_parts(_rgb(obs), joints))
         hit = pick_moved_bolt(dets, self.lay_xy, self.bore, self.p.fixture, 0.16, getattr(self, "head_dir", None))
         if hit is None:
             if not getattr(self, "relooked", False):

@@ -38,3 +38,16 @@ def test_laydown_reacquisition_ignores_stationary_parts_and_requires_unique_frag
     assert run._lay_candidates([decoy, moved], 0.12) == [moved]
     assert run._lay_candidates([decoy], 0.12) == []
     assert run._lay_candidates([moved, {**moved, "xy": (0.56, -0.29)}], 0.12) == []
+
+
+def test_moved_bolt_filter_rejects_oversize_but_keeps_fragments():
+    fragment = {"xy": (0.62, -0.30), "length": 0.023}
+    full = {**fragment, "length": 0.070}
+    decoy = {**fragment, "length": 0.093}
+    goal = {"part": fragment, "seat": "bore_m16"}
+    run = HoleRun(Mock(), goal)
+
+    assert run._moved_bolt_detections([fragment, full, decoy]) == [fragment, full]
+    assert run._moved_bolt_detections([decoy]) == []
+    assert HoleRun(Mock(), goal, trust_seat=False)._moved_bolt_detections([decoy]) == [decoy]
+    assert HoleRun(Mock(), {**goal, "refine_bore": True})._moved_bolt_detections([decoy]) == [decoy]
