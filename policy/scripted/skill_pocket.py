@@ -33,16 +33,13 @@ PAD_DROP = 0.131          # gripperframe -> bottom of the closed pads (lying was
 GRIP_OVERLAP = 0.013      # how much of the nut's height the pads hold (from its top)
 CARRY_Z = 0.15
 INSERT_DEPTH = 0.004      # nut bottom this far below the pocket top when we let go (inside the 4 mm lead-in)
-NUDGE = True              # before closing on the nut and before letting go: correct the arm's settled offset (xy)
+NUDGE = False
 NUDGE_MIN, NUDGE_MAX = 0.0005, 0.006
-# where a nut held across its flats sits relative to the gripperframe, in its own x / y (y = finger axis): measured
-# from engine truth just before release, h05 s1 / s3: (-1.65, 0.72) / (-1.67, 0.80) mm (x = cross(y, down))
-GRIP_OFFSET = (-0.00166, 0.00076)
-RELEASE_DEEP = True       # instead: hold the nut down the pocket (the pads grip only its top, which stands out of the
-RELEASE_GAP = 0.003       # pocket) and let go with its bottom this far above the floor (judged: height / position cost
-PAD_CLEAR = 0.0025        # up to ~20 pts after a 9-13 mm drop); the pads' lower edge stays this far above the top face
-CLOSE_STEPS, OPEN_STEPS, SETTLE = 12, 6, 3   # was 16/10/6 (before the S4 motion speed-up); Q unchanged, ~9% fewer steps
-LOOK_HOLD, LIFT_HOLD = 2, 2   # steps the arm settles at a look pose (before an image) / after the grasp lift (was 6, 3)
+RELEASE_DEEP = False
+RELEASE_GAP = 0.003
+PAD_CLEAR = 0.0025
+CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
+LOOK_HOLD, LIFT_HOLD = 6, 3
 KNOCK_SETTLE = 10             # extra steps before the image after knocking a nut over (it is still rolling)
 SIXTY = math.pi / 3
 RATIO = 1.3               # part pixels: V over the local background median
@@ -300,8 +297,6 @@ def plan_insert(q0, fixture, kind: str, seat: str | None = None, slow: float = 0
     ty = tool_yaw(q0)
     yaw = nearest_yaw(flat, ty)
     R = ik.rot_topdown(yaw)
-    off = R[:2, 0] * GRIP_OFFSET[0] + R[:2, 1] * GRIP_OFFSET[1]   # the held nut sits this far off the gripper axis
-    sx, sy = sx - off[0], sy - off[1]
     p = geom.gripperframe(q0)[:3, 3]
     q = np.asarray(q0, float)
     out = []
@@ -783,7 +778,7 @@ def plan_putdown(q0, kind: str):
 # ------------------------------------------------------------------ pocket close-up (corrects the fixture-pose error)
 POCKET_LOOK = True         # seat xy error 3.0 -> 0.8 mm (median); it saves the nut from landing on the lead-in when the
                            # fixture fit is off (rotated fixture, h04 s4), but small corrections did not raise quality
-POCKET_MIN_SHIFT = 0.0     # any good fit replaces the fixture estimate (was 2 mm while the nut was dropped 9-13 mm)
+POCKET_MIN_SHIFT = 0.002
 POCKET_MAX_SHIFT = 0.008   # a fit further than this from the fixture estimate is not trusted
 POCKET_MAX_COST = 2.5      # mean edge distance (px) of a trusted fit
 
@@ -871,4 +866,3 @@ def pocket_det_seated(d: dict) -> bool:
     A nut on edge (or a bolt) across the pocket shows no bore from above (fixture reps 2/4: an M30 on edge, 10 mm
     high, was counted filled and never retried)."""
     return d.get("hole", 0.0) >= 0.03
-

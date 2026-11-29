@@ -16,7 +16,6 @@ Waypoints are absolute joint targets, one per 20 Hz step, as (q, gripper) with g
 from __future__ import annotations
 
 import math
-import time
 
 import numpy as np
 
@@ -35,8 +34,7 @@ PAD_HALF = 0.0135          # pad half width along the gripper x (vertical once t
 PAD_CLEAR = 0.006          # pad bottom above the block top at release
 PRE_TIP = 0.02             # bolt tip above the block top before the vertical descent
 INSERT_STEP = 0.004        # m per step on the way down into the bore (0.08 m/s)
-M30_CARRY_LIFT = 0.10     # m extra carry height for the M30
-HEAVY_CARRY_STEP = 0.012   # rad per step for the carry that turns an M30 upright (default 0.03)
+HEAVY_CARRY_STEP = 0.012   # rad per step when turning an M30 upright for the tray
 RELEASE_TIP_DEPTH = 0.004  # bolt tip this far below the block top (inside the 8 mm mouth chamfer) at release
 GRASP_IN = 0.002           # grasp this far from the head's centre toward the shank
 
@@ -331,7 +329,7 @@ def _ry(t: float) -> np.ndarray:
     return np.array([[c, 0.0, s_], [0.0, 1.0, 0.0], [-s_, 0.0, c]])
 
 
-def plan_insert(q0, info: dict, fixture, insert_step: float = INSERT_STEP, dpsis=None):
+def plan_insert(q0, info: dict, fixture, insert_step: float = INSERT_STEP):
     """From a closed grasp (gripper at q0, just lifted): carry, re-orient head-up, insert into the bore, release,
     retreat. Returns waypoints or None."""
     bore = info["bore"]; b = BOLTS[bore]                      # the bolt's size (its geometry)
@@ -346,24 +344,20 @@ def plan_insert(q0, info: dict, fixture, insert_step: float = INSERT_STEP, dpsis
     z_rel = max(BLOCK_TOP_Z - RELEASE_TIP_DEPTH + below, BLOCK_TOP_Z + PAD_CLEAR + PAD_HALF)
     z_rel = min(z_rel, z_pre)
     z_high = max(CARRY_Z, z_pre)
-    if bore == "bore_m30":      # the long M30 swings below the block top mid-carry (joint-space turn): carry higher
-        z_high += M30_CARRY_LIFT
     q = np.asarray(q0, float)
     T = geom.gripperframe(q)
     up = motion.cart_path(q, list(T[:2, 3]) + [z_high], T[:3, :3])
     if up is None:
         return None
     q = up[-1] if up else q
-    for dpsi in (dpsis or info.get("dpsis") or DPSI_DEG):
+    for dpsi in DPSI_DEG:
         psi = fyaw + math.radians(dpsi)
         a = np.array([math.cos(psi), math.sin(psi), 0.0])      # approach (horizontal)
         x = np.array([0.0, 0.0, info["sigma"]])                # head (along sigma * x) points up
         R = np.column_stack([x, np.cross(a, x), a]) @ _ry(-info["sigma"] * _lying_tilt(bore))
         P = lambda z: np.array([cx, cy, z]) - d * a           # gripperframe for a grasp point at (cx, cy, z)
         for qh in _final_qs(q, P(z_high), R):
-            # the heavy M30 held by its head turns in the pads if the wrist swings it upright fast: carry slowly
-            chain = _chain(q, qh, P, R, z_high, z_pre, z_rel, insert_step,
-                           carry_step=HEAVY_CARRY_STEP if bore == "bore_m30" else motion.MAX_JOINT_STEP)
+            chain = _chain(q, qh, P, R, z_high, z_pre, z_rel, insert_step, carry_step=motion.MAX_JOINT_STEP)
             if chain is None:
                 continue
             carry, down, ins, ret = chain
@@ -482,6 +476,7 @@ def _axis_diff(a: float, b: float) -> float:
 
 
 NEAR_FIXTURE = 0.095    # a detected bolt centre this close to the fixture footprint leans on it (on its head)
+BORE_NEAR_FIXTURE = 0.075
 MAX_LAYDOWNS = 2
 EMPTY_GRIP = 0.09          # closed on nothing reads ~0.073
 FINGERTIP = 0.13           # closed fingertips below the gripperframe (top-down)
@@ -685,10 +680,13 @@ def pick_moved_bolt(dets, ref_xy, bolt: str, fixture, radius: float, head_dir=No
 class HoleRun:
     """One bolt -> bore goal. States: look (close-up) -> grasp -> check (head / shank / nothing, probes) -> insert."""
 
+    tray_recovery = False
+
     def __init__(self, policy, goal: dict, trust_seat: bool = True):
         self.p = policy
         self.det = dict(goal["part"])
         self.stand_in_tray = goal.get("seat") == "tray" and goal.get("pose") == "standing"
+        self.tray_recovery = self.tray_recovery or self.stand_in_tray
         self.seat = bore_for(self.det) if self.stand_in_tray else goal.get("seat") or bore_for(self.det)
         self.bore = self.seat                                     # the bolt's size: expected to match, checked by grip
         self.trust_seat = trust_seat
@@ -749,15 +747,16 @@ class HoleRun:
         laid = self._laid()
         if laid < MAX_LAYDOWNS:
             gap = fixture_gap(self.p.fixture, self.det["xy"])
+            near_fixture = NEAR_FIXTURE if self.tray_recovery else BORE_NEAR_FIXTURE
             upright = self.det
             b = BOLTS[self.bore]
-            if gap >= NEAR_FIXTURE and "uv" in upright and upright["length"] > 1.25 * (b["length"] + b["head"]):
+            if gap >= near_fixture and "uv" in upright and upright["length"] > 1.25 * (b["length"] + b["head"]):
                 # A vertical silhouette projected onto the table can appear longer than the bolt.
                 z_mid = TABLE_Z + (b["length"] + b["head"]) / 2
                 xy = geom.to_plane(geom.wrist_camera(joints), geom.focal("wrist"),
                                    np.asarray([upright["uv"]]), z_mid)[0, :2]
                 upright = {**upright, "xy": xy}
-            plan = plan_upright_grasp(self.p._last_q(), upright, self.bore, self.p.fixture, leaning=gap < NEAR_FIXTURE)
+            plan = plan_upright_grasp(self.p._last_q(), upright, self.bore, self.p.fixture, leaning=gap < near_fixture)
             if plan is not None:
                 path, self.tall = plan
                 self.say(f"bolt {gap * 1000:.0f} mm from the fixture: checking for a {self.tall['mode']} bolt "
@@ -820,14 +819,29 @@ class HoleRun:
         self.p._push(motion.joint_path(self.p._last_q(), perception.SURVEY_Q), 1.0); self.p._hold(6, 1.0)
         self.state = "resurvey"
 
+    def _find_laid_bolt(self, dets, close):
+        if self.tray_recovery:
+            dets = [d for d in dets if all(math.dist(d["xy"], xy) > 0.065 for xy in self.stationary)]
+            radius = 0.14 if close else 0.16
+            hit = pick_moved_bolt(dets, self.lay_xy, self.bore, self.p.fixture, radius, getattr(self, "head_dir", None))
+            count = sum(1 for d in dets if bolt_like(d, self.bore) and math.dist(d["xy"], self.lay_xy) < radius)
+            return hit, count
+        near = self._lay_candidates(dets, 0.10 if close else 0.12)
+        if self.trust_seat:
+            expected = BOLTS[self.bore]["length"] + BOLTS[self.bore]["head"]
+            bigger = min((b["length"] + b["head"] for b in BOLTS.values() if b["length"] + b["head"] > expected),
+                         default=math.inf)
+            cap = 0.5 * (expected + bigger)
+            near = [d for d in near if d["length"] <= cap]
+        return max(near, key=lambda d: d["length"], default=None), len(near)
+
     def _laylook(self, obs, joints, grip):
         """Close-up at the predicted landing spot of a laid-down bolt; the survey pose is the fallback."""
         from . import perception
         if np.abs(joints - self.look_q).max() > 0.01:
             self.p._hold(3); return
         dets = perception.detect_parts(_rgb(obs), joints, local=True)
-        dets = [d for d in dets if all(math.dist(d["xy"], xy) > 0.065 for xy in self.stationary)]
-        hit = pick_moved_bolt(dets, self.lay_xy, self.bore, self.p.fixture, 0.14, getattr(self, "head_dir", None))
+        hit, count = self._find_laid_bolt(dets, close=True)
         if hit is None:
             self.say(f"laid bolt not in the close-up at {np.round(self.lay_xy, 3).tolist()} "
                      f"({len(dets)} parts, none bolt-like); trying the survey")
@@ -838,8 +852,8 @@ class HoleRun:
             t = orient_by(t, self.head_dir)
         self.say(f"laid bolt found close up at {[round(v, 3) for v in t['xy']]} (len {t['length']:.3f}, "
                  f"head {math.degrees(t['head_yaw']):.0f} deg)")
-        if sum(1 for d in dets if bolt_like(d, self.bore) and math.dist(d["xy"], self.lay_xy) < 0.14) == 1:
-            self._refine_bore(t)                 # a unique candidate: its close-up length may name a bigger bore
+        if count == 1:
+            self._refine_bore(t)
         self.det = t
         self._grasp(t)
 
@@ -850,10 +864,9 @@ class HoleRun:
         if np.abs(joints - np.asarray(perception.SURVEY_Q)).max() > 0.01:
             self.p._hold(3); return
         dets = perception.detect_parts(_rgb(obs), joints)
-        dets = [d for d in dets if all(math.dist(d["xy"], xy) > 0.065 for xy in self.stationary)]
-        hit = pick_moved_bolt(dets, self.lay_xy, self.bore, self.p.fixture, 0.16, getattr(self, "head_dir", None))
+        hit, _ = self._find_laid_bolt(dets, close=False)
         if hit is None:
-            if not getattr(self, "relooked", False):
+            if self.tray_recovery and not getattr(self, "relooked", False):
                 # the fixture can hide it from both views: look again close up with the camera on the other side
                 look = inspect_path(self.p._last_q(), self.lay_xy, yaw_off=math.pi)
                 if look is not None:
@@ -890,7 +903,8 @@ class HoleRun:
         t0 = self.det
         rgb = _rgb(obs)
         dets = perception.detect_parts(rgb, joints, local=True)
-        near = [d for d in dets if math.dist(d["xy"], t0["xy"]) < 0.05 and d["length"] > 0.02 and bolt_like(d, self.bore)
+        near = [d for d in dets if math.dist(d["xy"], t0["xy"]) < 0.05 and d["length"] > 0.02
+                and (not self.tray_recovery or bolt_like(d, self.bore))
                 and all(math.dist(d["xy"], xy) > 0.065 for xy in self.stationary)]
         t = dict(max(near, key=lambda d: d["pixels"])) if near else dict(t0)
         if self.reacquire and max(t["length"], t0["length"]) < 0.04:
@@ -942,60 +956,9 @@ class HoleRun:
         if g is None:
             self._back_to_survey("no grasp plan"); self._count_try(); return
         path, self.info = g
-        if self.variant:            # retries only: on first attempts the twin confirmed the default heading (no gain,
-            self._twin_rank(path, det)   # 1-7 s of /act time each)
-            if self.info.get("twin_stop"):
-                # a protective stop ends the episode (and is costly on the real arm): do not run this one
-                self._count_try()
-                self._back_to_survey("the twin predicts a protective stop for every approach; not trying it"); return
         self._count_try()
         self.push(path)
         self.state = "check"
-
-    def _twin_rank(self, path, det):
-        """Simulate before acting (Devin's twin.check): plan the insert for up to 3 approach headings from the end of
-        this grasp, replay grasp + insert in the twin, and try first the heading the twin seats. Without the twin
-        (not importable / no scene) the default heading order stays."""
-        try:
-            from . import twin_check
-        except Exception as exc:
-            self.say(f"no twin check ({exc!r})")
-            return
-        if twin_check.check is None or self.bore != self.seat:
-            self.say(f"no twin check ({'twin not importable' if twin_check.check is None else 'bolt size not the seat'})")
-            return
-        t0 = time.monotonic()
-        try:
-            scn = twin_check.scene(self.p.fixture, self.p._last_q(), self.p.gripper,
-                                   {"seat": self.seat, "kind": "bolt", "size": int(self.bore[-2:])}, det)
-        except Exception as exc:      # the twin is advisory: never let it break the skill
-            self.say(f"no twin check ({exc!r})"); return
-        if scn is None:
-            self.say("no twin check: no scene"); return
-        # plan and check one heading at a time; stop at the first the twin seats (usually the first)
-        tried, stops = [], 0
-        for dpsi in DPSI_DEG:
-            if len(tried) >= twin_check.MAX_CANDIDATES or time.monotonic() - t0 > twin_check.BUDGET_S:
-                break
-            ins = plan_insert(path[-1][0], {**self.info, "seat": self.seat}, self.p.fixture, dpsis=(dpsi,))
-            if not ins:
-                continue
-            tried.append(dpsi)
-            try:
-                v = twin_check.check(path + ins, scn)
-            except Exception as exc:
-                self.say(f"twin check failed ({exc!r}); default order"); return
-            self.p._say(f"twin check: heading {dpsi} -> seated {v['seated']} ({v['seconds']:.2f}s, collisions "
-                        f"{v['collisions']}{', protective stop' if v['protective_stop'] else ''})")
-            stops += bool(v["protective_stop"])
-            if v["seated"]:
-                if dpsi != DPSI_DEG[0]:
-                    self.info["dpsis"] = [dpsi] + [d for d in DPSI_DEG if d != dpsi]
-                self.say(f"insert heading {dpsi} first ({time.monotonic() - t0:.1f}s with the twin)")
-                return
-        self.say(f"the twin seats none of {tried}; default order ({time.monotonic() - t0:.1f}s)")
-        if tried and stops == len(tried):
-            self.info["twin_stop"] = True       # every approach the twin tried ends in a protective stop
 
     def _release_and_survey(self, why):
         self.push(plan_release(self.p._last_q(), self.info))
@@ -1230,6 +1193,8 @@ class TrayStandRun(HoleRun):
     """A bolt -> standing on its head in the tray. Same look / upright handling as the hole skill; the grasp is on
     the shank near the tip (probed toward the tip until the end is found), the placement plan_tray_stand."""
 
+    tray_recovery = True
+
     def start(self, obs, joints) -> bool:
         from . import perception
         try:                                  # the survey view: parts already in the tray, to stand clear of
@@ -1390,6 +1355,8 @@ class TrayUprightRun(HoleRun):
     """A tray goal for a bolt next to the fixture: the hole skill's upright check (and lay-down of a leaning /
     standing bolt, re-found afterwards), then the policy's own tray pick-and-place on the (now) lying bolt. A
     top-down tray pick on a leaning bolt pushes it into the block (bolt_to_tray seed 0: ~800 N protective stop)."""
+
+    tray_recovery = True
 
     def __init__(self, policy, goal: dict):
         super().__init__(policy, {**goal, "seat": None}, trust_seat=False)

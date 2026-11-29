@@ -39,8 +39,6 @@ OVER_TIP = 0.008          # washer bottom this far below a standing bolt's tip w
 BOLT_LOOK_DIST = 0.22     # camera -> bolt tip
 SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's intended view)
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
-SMALL_WASHER_CARRY_STEP = 0.003
-SMALL_WASHER_PICK_ANGLES = (math.pi / 6, 0.0, -math.pi / 6)
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
 MAX_TRIES = 5             # parts looked at close up before giving up on finding the washer
@@ -222,10 +220,8 @@ def grasp_z(size: int) -> float:
     return TABLE_Z + PAD_DROP + max(PAD_CLEAR, thick - 0.003)
 
 
-def plan_pick(q0, xy, size: int, retry: int = 0):
+def plan_pick(q0, xy, size: int):
     yaw = tool_yaw(q0)
-    if size <= 20:
-        yaw += SMALL_WASHER_PICK_ANGLES[retry]
     R = ik.rot_topdown(yaw)
     z = grasp_z(size)
     a = motion.move_to(q0, [xy[0], xy[1], LOOK_Z], R)
@@ -242,7 +238,7 @@ def plan_pick(q0, xy, size: int, retry: int = 0):
     return out + _steps(c, 0.0) + _hold(out + _steps(c, 0.0), 3)
 
 
-def plan_place(q0, xy, bottom_z: float, size: int, slow: float = 0.003):
+def plan_place(q0, xy, bottom_z: float, size: int, slow: float = 0.003, *, on_bolt: bool = False):
     """Return separate carry and release paths so the skill can confirm the grip before descending."""
     ty = tool_yaw(q0)
     R = ik.rot_topdown(ty)
@@ -254,8 +250,7 @@ def plan_place(q0, xy, bottom_z: float, size: int, slow: float = 0.003):
         return None
     q = up[-1] if up else q0
     dest = [*xy, CARRY_Z]
-    # (a 3 mm cartesian carry for the small washer (#12) took 230 steps and did not hold it any better: u12 0/4)
-    cross = motion.move_to(q, dest, R)
+    cross = motion.cart_path(q, dest, R) if on_bolt and size <= 20 else motion.move_to(q, dest, R)
     if cross is None:
         return None
     carry = _steps(up + cross, 0.0)
@@ -471,7 +466,7 @@ def _measure_and_pick(policy, obs, joints):
     if m is None:
         policy._say("washer: no matching washer close up; holding"); policy.phase = "done"; return
     st.washer["xy"], st.size = m["xy"], m["size"]
-    steps = plan_pick(policy._last_q(), st.washer["xy"], st.size, st.attempts)
+    steps = plan_pick(policy._last_q(), st.washer["xy"], st.size)
     if steps is None:
         policy._say("washer: no pick plan"); policy.phase = "done"; return
     _queue(policy, steps)
@@ -495,7 +490,7 @@ def _check_and_place(policy, obs, joints):
     else:
         sx, sy, _yaw, top_z, _floor = seat_pose(policy.fixture, seat)
         xy, bottom = st.seat_xy.get(seat, [sx, sy]), top_z + RELEASE_GAP
-    paths = plan_place(policy._last_q(), xy, bottom, st.size)
+    paths = plan_place(policy._last_q(), xy, bottom, st.size, on_bolt=seat is None)
     policy._say(f"washer: holding M{st.size} (gripper {grip:.2f}); place at {[round(v, 4) for v in xy]} "
                 f"bottom {bottom:.3f}: {None if paths is None else sum(map(len, paths))} steps")
     if paths is None:
