@@ -639,6 +639,12 @@ def _rot_between(a, b) -> np.ndarray:
 
 
 def plan_lay_down(q0, t: dict, bore: str, fixture, stationary=()):
+    """_plan_lay_down with room to spare from the fixture; with the tighter spacing when no such spot is reachable."""
+    return (_plan_lay_down(q0, t, bore, fixture, stationary, t["mode"] == "leaning")
+            or (t["mode"] == "leaning" and _plan_lay_down(q0, t, bore, fixture, stationary, False)) or None)
+
+
+def _plan_lay_down(q0, t: dict, bore: str, fixture, stationary=(), roomy: bool = False):
     """Holding an upright bolt (head on the table) by its upper shank: lift it clear, turn it so it points 30 deg
     below horizontal, lower it until the head (or the gripper's lowest point) is just above the table and let go:
     it falls over and lies. The heading is searched so that the bolt lands inside VIEW (survey / close-up reach),
@@ -669,7 +675,7 @@ def plan_lay_down(q0, t: dict, bore: str, fixture, stationary=()):
         R_lay = Rr @ R
         # A leaning grasp can catch the head instead of the upper shank. Its landing
         # prediction is then short by several cm; leave room for the subsequent head grasp.
-        shifts = (0.12, 0.16, 0.10) if t["mode"] == "leaning" else (0.06, 0.0, 0.10)
+        shifts = (0.12, 0.16, 0.10) if roomy else (0.06, 0.0, 0.10)
         for shift in shifts:
             dest = gf0[:2] + away * shift
             head_xy = dest + (d * reach)[:2]
@@ -677,7 +683,7 @@ def plan_lay_down(q0, t: dict, bore: str, fixture, stationary=()):
             ends = (head_xy, head_xy - h[:2] * L)
             if not (VIEW_X[0] <= land[0] <= VIEW_X[1] and VIEW_Y[0] <= land[1] <= VIEW_Y[1]):
                 continue
-            if min(fixture_gap(fixture, e) for e in ends) < (0.06 if t["mode"] == "leaning" else 0.04):
+            if min(fixture_gap(fixture, e) for e in ends) < (0.06 if roomy else 0.04):
                 continue
             if any(math.dist(land, xy) < 0.10 for xy in stationary):
                 continue
@@ -881,7 +887,7 @@ class HoleRun:
         n, total = near[0], b["length"] + b["head"]
         return (not n.get("cut", False) and 0.85 * total < n["length"] < 1.2 * total
                 and n["length"] > 1.8 * n["width"] and math.dist(n["xy"], d["xy"]) < 0.015
-                and _axis_diff(n["axis_yaw"], d["axis_yaw"]) < math.radians(10))
+                and _axis_diff(n["axis_yaw"], d["axis_yaw"]) < math.radians(30))
 
     def _start_tall(self, joints) -> bool:
         laid = self._laid()
