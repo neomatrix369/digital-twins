@@ -276,8 +276,8 @@ def _final_qs(q, P, R, n_max: int = 4):
     return sorted(sols, key=lambda v: float(np.abs(v - q).max()))
 
 
-def _joint_move_safe(q0, q1):
-    path = motion.joint_path(q0, q1)
+def _joint_move_safe(q0, q1, max_step: float = motion.MAX_JOINT_STEP):
+    path = motion.joint_path(q0, q1, max_step)
     return path if all(_safe(p) for p in path) else None
 
 
@@ -484,10 +484,10 @@ def _carry_clears_fixture(carry, fixture, d: float, below: float, sigma: float) 
 
 
 def _chain(q, qh, P, R, z_high, z_pre, z_rel, insert_step: float = INSERT_STEP,
-           fixture=None, d: float = 0.0, below: float = 0.0, sigma: float = 1.0):
+           fixture=None, d: float = 0.0, below: float = 0.0, sigma: float = 1.0, carry_step: float | None = None):
     """carry (joint move to qh), down to the pre-insert height, slow insert, retreat up; None if any part is unsafe."""
     ok = lambda path: path is not None and all(_safe(p) for p in path)
-    carry = _joint_move_safe(q, qh)
+    carry = _joint_move_safe(q, qh) if carry_step is None else _joint_move_safe(q, qh, carry_step)
     if carry is None:
         return None
     if fixture is not None and not _carry_clears_fixture(carry, fixture, d, below, sigma):
