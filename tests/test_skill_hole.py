@@ -187,6 +187,39 @@ def test_standing_tray_only_places_after_confirming_shank_regrasp():
         assert run.state == "done"
 
 
+def test_short_bolt_tray_planner_retries_only_if_nominal_wrist_has_no_candidate():
+    import numpy as np
+
+    from policy.scripted import skill_hole_i14 as stand
+
+    q = np.zeros(6)
+    q_release = np.ones(6)
+    fixture = (0.55, 0.0, 0.0)
+    for bore, nominal_safe, plan_expected, expected_seeds in (
+        ("bore_m16", True, True, [q]),
+        ("bore_m16", False, True, [q, stand.STAND_WRIST_FLIP]),
+        ("bore_m24", False, True, [q, stand.STAND_WRIST_FLIP]),
+        ("bore_m30", False, False, [q]),
+    ):
+        info = {"bore": bore, "d": 0.1277, "sigma": 1.0}
+
+        def solve(_, _rotation, seed, **_kwargs):
+            return q_release if nominal_safe or not np.array_equal(seed, q) else None
+
+        with patch.object(stand, "STAND_LY", (0.0,)), patch.object(stand, "STAND_DPSI", (0,)), \
+             patch.object(stand.motion, "cart_path", return_value=[q]), \
+             patch.object(stand.ik, "solve", side_effect=solve) as release_ik, \
+             patch.object(stand, "_safe", return_value=True), \
+             patch.object(stand, "_stand_deficit", return_value=0.0), \
+             patch.object(stand, "_final_qs", return_value=[q_release]), \
+             patch.object(stand, "_chain", return_value=([q_release], [], [], [q_release])):
+            plan = stand.plan_tray_stand(q, info, fixture)
+
+        assert (plan is not None) is plan_expected
+        np.testing.assert_array_equal([call.args[2] for call in release_ik.call_args_list],
+                                      np.repeat(expected_seeds, 2, axis=0))
+
+
 def test_tallcheck_treats_unclosed_gripper_as_empty():
     import numpy as np
 

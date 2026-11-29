@@ -1110,6 +1110,7 @@ STAND_FROM_TIP = 0.018     # grasp the shank this far from the tip: the whole bo
 STAND_DROP = 0.02          # head this far above the tray floor at release (it drops onto its head and stands)
 # approach headings from the fixture's +x (gripper body back over the tray's open side, never over the block)
 STAND_DPSI = (0, 30, -30, 60, -60, 90, -90, 15, -15, 45, -45, 75, -75, 105, -105, 120, -120)
+STAND_WRIST_FLIP = np.array([0.0, 0.0, 0.0, 2.8, -3.0, -2.8])
 
 
 def tray_xy(fixture) -> np.ndarray:
@@ -1189,21 +1190,24 @@ def plan_tray_stand(q0, info: dict, fixture, avoid=()):
     q = up[-1] if up else q
     sig = info["sigma"]
     cands = []
-    for k, (cx, cy) in enumerate(spots):
-        for dpsi in STAND_DPSI:
-            psi = fixture[2] + math.radians(dpsi)
-            a = np.array([math.cos(psi), math.sin(psi), 0.0])
-            x = np.array([0.0, 0.0, sig])
-            R_up = np.column_stack([x, np.cross(a, x), a]) @ _ry(-sig * _lying_tilt(info["bore"]))
-            R = _exp(a * math.pi) @ R_up                            # head down, same approach
-            P = (lambda R_, cx_, cy_: (lambda z: np.array([cx_, cy_, z]) - d * R_[:, 2]))(R, cx, cy)
-            qr = ik.solve(P(z_rel0), R, q, iters=200)
-            if qr is None or not _safe(qr):
-                continue
-            lift = _stand_deficit(qr, fixture)
-            if lift > 0.06:                                         # a drop beyond ~8 cm would not stand
-                continue
-            cands.append((lift + 0.001 * k, dpsi, R, P))
+    for seed in (q, q + STAND_WRIST_FLIP):
+        for k, (cx, cy) in enumerate(spots):
+            for dpsi in STAND_DPSI:
+                psi = fixture[2] + math.radians(dpsi)
+                a = np.array([math.cos(psi), math.sin(psi), 0.0])
+                x = np.array([0.0, 0.0, sig])
+                R_up = np.column_stack([x, np.cross(a, x), a]) @ _ry(-sig * _lying_tilt(info["bore"]))
+                R = _exp(a * math.pi) @ R_up                            # head down, same approach
+                P = (lambda R_, cx_, cy_: (lambda z: np.array([cx_, cy_, z]) - d * R_[:, 2]))(R, cx, cy)
+                qr = ik.solve(P(z_rel0), R, seed, iters=200)
+                if qr is None or not _safe(qr):
+                    continue
+                lift = _stand_deficit(qr, fixture)
+                if lift > 0.06:                                         # a drop beyond ~8 cm would not stand
+                    continue
+                cands.append((lift + 0.001 * k, dpsi, R, P))
+        if cands or info["bore"] == "bore_m30":
+            break
     for lift0, dpsi, R, P in sorted(cands, key=lambda c: c[0])[:8]:
         for qh in _final_qs(q, P(max(CARRY_Z, z_rel0 + lift0 + 0.06)), R):
             # the arm's configuration (wrist height) depends on the IK branch: re-measure on the real release pose
