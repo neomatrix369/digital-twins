@@ -951,6 +951,9 @@ class HoleRun:
                 and math.dist(d["xy"], self.lay_xy) < 0.05]
         return weak if len(weak) == 1 else []
 
+    def _look_candidate(self, det):
+        return True
+
     def _look(self, obs, joints, grip):
         from . import perception
         if not perception.view_settled(joints, self.look_q, self.reacquire):
@@ -958,7 +961,7 @@ class HoleRun:
         t0 = self.det
         rgb = _rgb(obs)
         dets = perception.detect_parts(rgb, joints, local=True)
-        near = [d for d in dets if math.dist(d["xy"], t0["xy"]) < 0.05 and d["length"] > 0.02
+        near = [d for d in dets if math.dist(d["xy"], t0["xy"]) < 0.05 and d["length"] > 0.02 and self._look_candidate(d)
                 and all(math.dist(d["xy"], xy) > 0.065 for xy in self.stationary)]
         t = dict(max(near, key=lambda d: d["pixels"])) if near else dict(t0)
         if self.reacquire and max(t["length"], t0["length"]) < 0.04:
@@ -1355,6 +1358,13 @@ class TrayStandRun(HoleRun):
     def _look(self, obs, joints, grip):
         super()._look(obs, joints, grip)      # ends in self._grasp (our override)
         self.seat = "tray"
+
+    def _look_candidate(self, det):
+        return bolt_like(det, self.bore)
+
+    def _refine_bore(self, det):
+        if bolt_like(det, bore_for(det)) and det["length"] >= 0.055:
+            self.bore = bore_for(det)
 
     def _grasp(self, det, head_flip: bool = False):
         if self.bore == "tray" or self.bore not in BOLTS:
