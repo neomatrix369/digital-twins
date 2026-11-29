@@ -44,6 +44,7 @@ def test_bore_laydown_picks_full_size_match_but_standing_tray_can_use_fragments(
     policy = Mock(fixture=(0.55, 0, 0))
     fragment = {"xy": (0.58, -0.30), "length": 0.023, "width": 0.021, "hole": 0.0}
     bolt = {**fragment, "xy": (0.66, -0.30), "length": 0.053}
+    closer = {**bolt, "xy": (0.60, -0.30), "length": 0.046}
     decoy = {**bolt, "xy": (0.62, -0.30), "length": 0.085}
     goal = {"part": bolt, "seat": "bore_m16", "size": 16}
     bore = HoleRun(policy, goal)
@@ -51,5 +52,6 @@ def test_bore_laydown_picks_full_size_match_but_standing_tray_can_use_fragments(
     bore.lay_xy = tray.lay_xy = fragment["xy"]
 
     assert bore._find_laid_bolt([fragment, bolt, decoy], close=True) == (bolt, 1)
+    assert bore._find_laid_bolt([bolt, closer, decoy], close=False) == (closer, 2)
     assert bore._find_laid_bolt([fragment, decoy], close=False) == (None, 0)
     assert tray._find_laid_bolt([fragment], close=True) == (fragment, 1)

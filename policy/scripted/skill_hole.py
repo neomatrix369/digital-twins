@@ -833,7 +833,11 @@ class HoleRun:
                          default=math.inf)
             cap = 0.5 * (expected + bigger)
             near = [d for d in near if d["length"] <= cap]
-        return max(near, key=lambda d: d["length"], default=None), len(near)
+        if close:
+            hit = max(near, key=lambda d: d["length"], default=None)
+        else:
+            hit = min(near, key=lambda d: math.dist(d["xy"], self.lay_xy), default=None)
+        return hit, len(near)
 
     def _laylook(self, obs, joints, grip):
         """Close-up at the predicted landing spot of a laid-down bolt; the survey pose is the fallback."""
