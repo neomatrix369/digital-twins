@@ -72,6 +72,21 @@ def _boltness(d: dict) -> float:
     return d["length"] / max(d["width"], 1e-3) + 10.0 * d["length"] - 3.0 * d.get("hole", 0.0)
 
 
+def _bolt_candidates(dets: list[dict]) -> list[dict]:
+    """Where the standing bolt can be: inside the legal spawn region and not a sliver cut by the finger pads. A thin
+    blob scores high on _boltness (length / width), and the whole-table look adds such blobs by the robot base and
+    along the pads (h18: the washer went to (0.10, -0.21) / (0.38, -0.17) in 5 of 8 seeds; the bolt was at x 0.66)."""
+    from . import perception_wide, planner
+    inside = [d for d in dets if planner._in_spawn(d["xy"])]
+    clean = [d for d in inside if not perception_wide.near_pads(d)]
+    return clean or inside or dets
+
+
+def planner_in_spawn(xy) -> bool:
+    from . import planner
+    return planner._in_spawn(xy)
+
+
 def _same(a, b) -> bool:
     return a is not None and b is not None and math.hypot(a["xy"][0] - b["xy"][0], a["xy"][1] - b["xy"][1]) < 0.02
 
@@ -85,8 +100,11 @@ def restack(text: str, goals: list[dict], dets=()) -> list[dict]:
     if ON_BOLT.search(t) and not re.search(r"\b(tray|hole|bore|pocket|fixture)\b", t):
         w = next((g["part"] for g in goals if g.get("kind") == "washer"), None)
         b = next((g["part"] for g in goals if g.get("kind") == "bolt"), None)
+        if b is None:   # the planner's base for this washer: picked with the goal picture (the washer lands on it)
+            b = next((g["on"] for g in goals if g.get("kind") == "washer" and isinstance(g.get("on"), dict)
+                      and planner_in_spawn(g["on"]["xy"])), None)
         if b is None:
-            b = max((d for d in dets if not _same(d, w)), key=_boltness, default=None)
+            b = max(_bolt_candidates([d for d in dets if not _same(d, w)]), key=_boltness, default=None)
         if b is None:
             return []
         rest = [d for d in dets if not _same(d, b) and math.hypot(d["xy"][0] - b["xy"][0], d["xy"][1] - b["xy"][1]) > 0.04]
