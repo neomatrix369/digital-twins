@@ -6,6 +6,8 @@ the top 3. **Submissions close Sun 29 Nov 12:30.**
 
 **Where we are, the plan and who's doing what: [`STATUS.md`](STATUS.md).**
 
+**How the submitted policy works: [Architecture diagrams](docs/architecture.md).**
+
 Start with [`docs/`](docs/): the rules and scoring, the policy API, the model/data plan and the lessons so far.
 The official contestant pack (rules, sim engine, practice tool) is https://github.com/lucasucal/reality-check-contestants.
 The organisers' zip of it may be newer.
@@ -13,8 +15,9 @@ The organisers' zip of it may be newer.
 ## What's here
 | Path | What it is |
 |---|---|
-| `manifest.json` | The entry point the judging image loads: `policy.rc_smolvla:RCSmolVLA` |
-| `policy/rc_smolvla.py` | Our policy: SmolVLA fine-tuned on the organisers' dataset. It predicts absolute joint angles, converts them into joint deltas (≤ 0.05 rad), and returns 10-action chunks |
+| `manifest.json` | The entry point the judging image loads: `policy.scripted.policy:ScriptedTray` |
+| `policy/scripted/` | The submitted policy: camera-based perception, goal planning, and scripted robot skills |
+| `policy/rc_smolvla.py` | Older experimental track: SmolVLA fine-tuned on the organisers' dataset |
 | `policy/example.py` | The organisers' tiny example policy, kept for reference |
 | `rc_sdk/` | The organisers' SDK. It serves `/healthz`, `/readyz`, `/act` around the class (judging uses the image's own copy) |
 | `scripts/pre_submit.py` | Runs the organisers' static checks and offline `scripts/selftest.py` |
