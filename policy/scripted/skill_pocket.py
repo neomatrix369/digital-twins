@@ -205,13 +205,24 @@ def _hold(steps, n, g=None):
 
 def plan_look(q0, xy_guess, yaw_pref: float | None = None):
     """Joint path from q0 to the close-up view of a nut lying near xy_guess (gripper open). None if out of reach."""
-    yaw = tool_yaw(q0) if yaw_pref is None else yaw_pref
-    p, R = look_target(xy_guess, yaw, TABLE_Z + 0.026)
-    a = motion.move_to(q0, p, R)
-    if a is None:
-        return None
-    out = _steps(a, 1.0)
-    return out + _hold(out, 6)
+    from ..safety import inside
+    yaw0 = tool_yaw(q0) if yaw_pref is None else yaw_pref
+    first = None
+    # near the edge of the work area the usual view can leave the safe box: the safety layer would refuse it and the
+    # episode loses ~100 steps. Turn the wrist (the camera sits beside the tool) until the whole path is inside.
+    for dyaw in (0.0, math.pi / 2, -math.pi / 2, math.pi, math.pi / 4, -math.pi / 4):
+        p, R = look_target(xy_guess, yaw0 + dyaw, TABLE_Z + 0.026)
+        a = motion.move_to(q0, p, R)
+        if a is None:
+            if dyaw == 0.0:
+                return None
+            continue
+        out = _steps(a, 1.0)
+        out += _hold(out, 6)
+        if all(inside(q) for q in a):
+            return out
+        first = first or out
+    return first
 
 
 def grasp_z(kind: str) -> float:
