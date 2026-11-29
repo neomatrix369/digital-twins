@@ -15,13 +15,13 @@ The organisers' zip of it may be newer.
 ## What's here
 | Path | What it is |
 |---|---|
-| `manifest.json` | The entry point the judging image loads: `policy.scripted.policy:ScriptedTray` |
+| `manifest.json` | The entry point the evaluation runtime loads: `policy.scripted.policy:ScriptedTray` |
 | `policy/scripted/` | The submitted policy: camera-based perception, goal planning, and scripted robot skills |
 | `policy/rc_smolvla.py` | Older experimental track: SmolVLA fine-tuned on the organisers' dataset |
 | `policy/example.py` | The organisers' tiny example policy, kept for reference |
-| `rc_sdk/` | The organisers' SDK. It serves `/healthz`, `/readyz`, `/act` around the class (judging uses the image's own copy) |
+| `rc_sdk/` | The organisers' SDK. It serves `/healthz`, `/readyz`, `/act` around the class (the runtime image provides its own copy) |
 | `scripts/pre_submit.py` | Runs the organisers' static checks and offline `scripts/selftest.py` |
-| `training/scripts/modal_train.py` | Fine-tunes `lerobot/smolvla_base` on the dataset named by `--dataset` (HF Hub) or `--mix` (merged on the Modal Volume), with LeRobot 0.7.0 = the judging image's version |
+| `training/scripts/modal_train.py` | Fine-tunes `lerobot/smolvla_base` on the dataset named by `--dataset` (HF Hub) or `--mix` (merged on the Modal Volume), with LeRobot 0.7.0 to match the evaluation runtime |
 | `training/scripts/modal_eval.py` | `evaluate`: their sim + our policy (offline) + their runner on one Modal GPU, with scores and videos. `upload`: the selftest, then a public Hugging Face upload |
 | `STATUS.md` | Where we are, the plan, who's doing what |
 | `docs/` | The team briefing (also written to be handed to coding agents such as Devin) |
@@ -40,7 +40,7 @@ modal run --detach modal_train.py::train --dataset digital-twins-rc/rc-real-002-
 ```
 
 ## Submitting
-The judged repo must be **public**, Python only, with `manifest.json` at the root (see `docs/02-policy-contract.md`).
+The submission repo must be **public**, Python only, with `manifest.json` at the root (see `docs/02-policy-contract.md`).
 This repo is private, so either make it public at submit time, or push the submitted commit to a fresh public repo:
 `git push <public-remote> HEAD:main`. The weights go in a **public, ungated** Hugging Face model repo, never in git.
 
@@ -49,7 +49,7 @@ This repo is private, so either make it public at submit time, or push the submi
    Download the exact model revision into a local directory outside this repo.
    Keep the `policy/` and `smolvlm2/` safetensors and processor/tokenizer files, but omit unused `smolvlm2/onnx/`
    exports. If already present on HF, delete the ONNX files in the **next** model revision; excluding them from a
-   local download or upload alone doesn't clean the remote snapshot. The judged policy does not use ONNX Runtime.
+   local download or upload alone doesn't clean the remote snapshot. The submitted policy does not use ONNX Runtime.
 2. Verify the practice pack's `PUBLISHED_FROM` is `a4979fcf6edbb147c6e76ac9f7c1f22112e00589`, then run
    `python3 scripts/pre_submit.py --pack /path/to/reality-check-practice --weights /path/to/snapshot`.
    Require `ALL PASS` from the offline load and sample `/act` check. Without `--weights`, this is a contract-only check.
@@ -58,7 +58,7 @@ This repo is private, so either make it public at submit time, or push the submi
    under **60 s** per repetition. `RC_ACTIONS_PER_CALL` controls chunk size for local eval (default **10**, valid range
    1–16); the safety guard holds the rest of a blocked chunk rather than requesting an early inference.
    The policy also stops starting inference when another call would exceed its estimated 60 s budget.
-   Don't assume the judge sets custom variables.
+   Don't assume the evaluation runtime sets custom variables.
 
 **Run #40** loaded the stage-2 checkpoint and completed all eight public repetitions at 1,200 steps with no
 credited progress. The Modal/Hub warnings came from training scripts, and the weight snapshot's ONNX files were

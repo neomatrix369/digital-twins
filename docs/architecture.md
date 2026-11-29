@@ -2,13 +2,13 @@
 
 Our Reality Check entry uses camera images and an instruction to move bolts, nuts, and washers with a UR12e arm. **Qwen can help decide what goes where; scripted skills decide how the robot moves.** Start with the system view, then follow one episode or see how we test changes.
 
-## 1. What the judges run
+## 1. System overview
 
 ```mermaid
 flowchart LR
     Repo["Public GitHub revision<br/>manifest.json selects ScriptedTray"]
     Weights["Public Hugging Face revision<br/>Qwen3-VL-8B-Instruct"]
-    Runner["Judge's runner<br/>MuJoCo scene and scoring"]
+    Runner["Evaluation runner<br/>MuJoCo scene and scoring"]
     subgraph Runtime["Offline policy runtime · rc-policy-v13"]
         SDK["rc_sdk · POST /act"]
         Policy["ScriptedTray"]
@@ -24,7 +24,7 @@ flowchart LR
     class Policy key
 ```
 
-The judge's image provides the HTTP server; the repo's [`manifest.json`](../manifest.json) names [`policy.scripted.policy:ScriptedTray`](../policy/scripted/policy.py). Each `POST /act` sends an instruction, three camera views, goal images if provided, and measured robot state. The response is a chunk of joint deltas and gripper commands. The policy reads Qwen from the mounted snapshot, not from the network; without usable weights and a GPU it still runs the scripted planner. See the [policy contract](02-policy-contract.md) for the wire format.
+The runtime image provides the HTTP server; the repo's [`manifest.json`](../manifest.json) names [`policy.scripted.policy:ScriptedTray`](../policy/scripted/policy.py). Each `POST /act` sends an instruction, three camera views, goal images if provided, and measured robot state. The response is a chunk of joint deltas and gripper commands. The policy reads Qwen from the mounted snapshot, not from the network; without usable weights and a GPU it still runs the scripted planner. See the [policy contract](02-policy-contract.md) for the wire format.
 
 ## 2. How one episode works
 
@@ -73,6 +73,6 @@ flowchart TB
     class Run key
 ```
 
-[`eval/hidden_suite/`](../eval/hidden_suite/) contains proxy tasks, **not** the judge's hidden tasks. [`scripted_eval.py`](../training/scripts/scripted_eval.py) loads the manifest-selected policy and runs task/seed pairs directly against the simulator, without HTTP. Its default engine build restores rendering to the headless [`twin/`](../twin/) engine using assets and rendering code from the contestant pack. [`modal_eval_scripted.py`](../training/scripts/modal_eval_scripted.py) fans out the same episode loop on Modal. Use the resulting scores, stops, and journals to compare revisions before judging.
+[`eval/hidden_suite/`](../eval/hidden_suite/) contains proxy tasks, **not** the official hidden evaluation tasks. [`scripted_eval.py`](../training/scripts/scripted_eval.py) loads the manifest-selected policy and runs task/seed pairs directly against the simulator, without HTTP. Its default engine build restores rendering to the headless [`twin/`](../twin/) engine using assets and rendering code from the contestant pack. [`modal_eval_scripted.py`](../training/scripts/modal_eval_scripted.py) fans out the same episode loop on Modal. Use the resulting scores, stops, and journals to compare revisions before submission.
 
 **Earlier experiment:** [`policy/rc_smolvla.py`](../policy/rc_smolvla.py) is the older learned-policy track, with [Modal training](../training/scripts/modal_train.py) and [checkpoint evaluation](../training/scripts/modal_eval.py). It is not the entry point in the current manifest.
