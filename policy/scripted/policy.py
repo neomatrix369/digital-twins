@@ -819,7 +819,8 @@ class ScriptedTray(Policy):
                 self.goal = goals[0]
             if goals and (goals[0]["seat"] != "tray" or self._stand_tray(goals[0])):
                 self._plan_seat(goals[0], obs, joints, [g for g in goals[1:] if g["seat"] != "tray"], dets=dets); return
-            if goals and goals[0]["seat"] == "tray" and goals[0]["kind"] == "bolt" and goals[0].get("pose") == "standing":
+            if (goals and goals[0]["seat"] == "tray" and goals[0]["kind"] == "bolt"
+                    and goals[0].get("pose") == "standing" and goals[0].get("size") == 16):
                 if skill_hole.run_tray_standing(self, goals[0], obs, joints) is not False:
                     return
             if goals:

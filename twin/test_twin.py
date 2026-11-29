@@ -43,19 +43,23 @@ class PolicyDispatchTest(unittest.TestCase):
         self.assertEqual(policy.phase, "check")
 
     def test_short_standing_tray_goal_dispatch(self):
-        for length, kind, pose, accepts, expected in (
-            (0.067, "bolt", "standing", True, "short"),
-            (0.075, "bolt", "standing", True, "short"),
-            (0.076, "bolt", "standing", True, "seat"),
-            (0.067, "bolt", "standing", False, "tray"),
-            (0.067, "bolt", None, True, "tray"),
-            (0.067, "nut", "standing", True, "tray"),
+        for length, size, kind, pose, accepts, expected in (
+            (0.067, 16, "bolt", "standing", True, "short"),
+            (0.075, 16, "bolt", "standing", True, "short"),
+            (0.076, 16, "bolt", "standing", True, "seat"),
+            (0.067, 16, "bolt", "standing", False, "tray"),
+            (0.067, 16, "bolt", None, True, "tray"),
+            (0.067, 24, "nut", "standing", True, "tray"),
+            (0.075, 24, "bolt", "standing", True, "tray"),
+            (0.089, 24, "bolt", "standing", True, "seat"),
+            (0.115, 30, "bolt", "standing", True, "seat"),
+            (0.067, None, "bolt", "standing", True, "tray"),
         ):
-            with self.subTest(length=length, kind=kind, pose=pose, accepts=accepts):
+            with self.subTest(length=length, size=size, kind=kind, pose=pose, accepts=accepts):
                 policy, obs = self.survey("Place the part in the tray.")
                 policy.measured = []
                 goal = {"part": {"xy": (0.6, -0.4), "length": length}, "seat": "tray",
-                        "kind": kind, "pose": pose, "size": 16 if kind == "bolt" else 24}
+                        "kind": kind, "pose": pose, "size": size}
                 with patch.object(scripted, "_rgb"), patch.object(scripted.planner, "plan_goals", return_value=[goal]), \
                         patch.object(policy, "_wide_look", return_value=False), \
                         patch.object(policy, "_goal_copy", return_value=[goal]), \
