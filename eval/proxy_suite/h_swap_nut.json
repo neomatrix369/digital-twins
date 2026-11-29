@@ -1,0 +1,51 @@
+{
+ "task_id": "h_swap_nut",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "description": "Size swap: M24 nut (36 mm AF) into the 51 mm M30 pocket; the goal image shows which pocket. Flat or on edge.",
+ "instructions": [
+  "Seat the nut in the hex pocket shown in the goal image.",
+  "Place the nut into the 51 mm hex pocket.",
+  "Drop the nut into the hex pocket the goal picture shows."
+ ],
+ "parts": [
+  {
+   "id": "nut",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.66,
+     -0.27
+    ],
+    "jitter": [
+     0.06,
+     0.06
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 2,
+     "on_edge": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  }
+ ],
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ]
+}

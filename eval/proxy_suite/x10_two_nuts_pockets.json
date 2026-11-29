@@ -1,0 +1,69 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x10_two_nuts_pockets",
+ "description": "Both nuts into their own pockets (any order).",
+ "instructions": [
+  "Seat both nuts in their matching hex pockets.",
+  "Put each nut into the pocket that fits it.",
+  "Place the two nuts in their pockets."
+ ],
+ "parts": [
+  {
+   "id": "n30",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.62,
+     -0.32
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  },
+  {
+   "id": "n36",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.84,
+     -0.24
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "n30",
+   "seat": "hex_m30"
+  },
+  {
+   "part": "n36",
+   "seat": "hex_m36"
+  }
+ ],
+ "clutter": [
+  {
+   "part": "washer_m12"
+  }
+ ]
+}

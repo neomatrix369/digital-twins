@@ -1,0 +1,73 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x03_m24_bolt_to_big_bore",
+ "description": "Swapped size: M24 bolt into bore_m30; M16 decoy bolt.",
+ "instructions": [
+  "Put the M24 bolt in the largest hole.",
+  "Insert the M24x70 bolt into the 35 mm hole.",
+  "Stand the longer bolt in the biggest hole.",
+  "Place the larger bolt in the hole for M30 bolts."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.64,
+     -0.38
+    ],
+    "jitter": [
+     0.04,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  },
+  {
+   "id": "small",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.72,
+     -0.13
+    ],
+    "jitter": [
+     0.04,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "bolt",
+   "seat": "bore_m30"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "small",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30",
+    "tray"
+   ]
+  }
+ ],
+ "spawn_swap": true
+}

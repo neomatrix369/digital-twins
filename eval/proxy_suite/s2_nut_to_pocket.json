@@ -1,0 +1,10 @@
+{
+  "task_id": "s2_nut_to_pocket", "kind": "tabletop", "visibility": "hidden", "wire_id": "1",
+  "instructions": ["Seat the nut in the hex pocket that matches its size.", "Put the nut in its matching hex pocket.",
+                   "Place the nut in the hex pocket that fits it."],
+  "clutter": [{"part": "washer_m12"}, {"part": "washer_m16"}],
+  "description": "S2 proxy: an M30 nut lying flat off the fixture's -y side goes in the 51 mm hex pocket.",
+  "parts": [{"id": "nut", "part": "nut_m30",
+             "spawn": {"xy": [0.72, -0.22], "jitter": [0.05, 0.05], "yaw_deg": 0, "yaw_jitter_deg": 30}}],
+  "goals": [{"part": "nut", "seat": "hex_m30"}], "ordered": false
+}

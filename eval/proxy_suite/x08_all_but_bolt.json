@@ -1,0 +1,91 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x08_all_but_bolt",
+ "description": "Negation: nut and washer to tray, bolt stays.",
+ "instructions": [
+  "Put everything except the bolt in the tray.",
+  "Move the nut and the washer to the tray, not the bolt.",
+  "Clear all parts but the bolt into the tray."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.72,
+     -0.12
+    ],
+    "jitter": [
+     0.03,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.52,
+     -0.38
+    ],
+    "jitter": [
+     0.03,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.92,
+     -0.38
+    ],
+    "jitter": [
+     0.03,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "tray"
+  },
+  {
+   "part": "washer",
+   "seat": "tray"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "bolt",
+   "not_in": [
+    "tray",
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ]
+}

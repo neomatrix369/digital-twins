@@ -1,0 +1,64 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x09_washer_over_small_bore",
+ "description": "Washer M20 over bore_m16 (not its 'own' bore_m30).",
+ "instructions": [
+  "Lay the small washer over the smallest hole.",
+  "Place the M20 washer on the 20 mm hole.",
+  "Cover the M16 bore with the little washer."
+ ],
+ "parts": [
+  {
+   "id": "washer",
+   "part": "washer_m20",
+   "spawn": {
+    "xy": [
+     0.62,
+     -0.3
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180
+   }
+  },
+  {
+   "id": "big",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.82,
+     -0.24
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "seat": "bore_m16"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "big",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30",
+    "tray"
+   ]
+  }
+ ],
+ "spawn_swap": true
+}

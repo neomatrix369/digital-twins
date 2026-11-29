@@ -1,0 +1,44 @@
+{
+ "task_id": "b01_bolt_near_robot_to_tray",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "description": "M24 bolt near the robot under the right finger pad of the survey view -> tray.",
+ "instructions": [
+  "Put the bolt in the tray.",
+  "Move the bolt into the tray.",
+  "Place the bolt in the tray."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.486,
+     -0.199
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "bolt",
+   "seat": "tray"
+  }
+ ],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "washer_m16"
+  }
+ ]
+}

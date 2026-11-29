@@ -1,0 +1,60 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x07_washer_on_standing_bolt",
+ "description": "Washer M33 onto a standing M30 bolt (head down).",
+ "instructions": [
+  "Slide the washer onto the standing bolt.",
+  "Put the washer over the upright bolt.",
+  "Drop the washer on the bolt that stands on the table."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.78,
+     -0.14
+    ],
+    "jitter": [
+     0.03,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "standing": 1
+    }
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.56,
+     -0.38
+    ],
+    "jitter": [
+     0.04,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "bolt"
+  }
+ ],
+ "clutter": [
+  {
+   "part": "nut_m16"
+  }
+ ]
+}

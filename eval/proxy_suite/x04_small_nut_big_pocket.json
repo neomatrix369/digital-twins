@@ -1,0 +1,73 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x04_small_nut_big_pocket",
+ "description": "Swapped size: M24 nut into hex_m36; M30 nut decoy.",
+ "instructions": [
+  "Put the smaller nut in the biggest hex pocket.",
+  "Seat the M24 nut in the M36 pocket.",
+  "Drop the little nut into the largest hex recess.",
+  "Place the smaller nut in the 60 mm pocket."
+ ],
+ "parts": [
+  {
+   "id": "nut",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.6,
+     -0.3
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  },
+  {
+   "id": "other",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.82,
+     -0.26
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "hex_m36"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "other",
+   "not_in": [
+    "hex_m24",
+    "hex_m30",
+    "hex_m36",
+    "tray"
+   ]
+  }
+ ],
+ "spawn_swap": true
+}

@@ -1,0 +1,55 @@
+{
+ "task_id": "b04_washer_near_bolt_far_to_tray",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "description": "M33 washer near the robot (right pad band) and M30 bolt far out -> both in the tray.",
+ "instructions": [
+  "Put the washer and the bolt in the tray.",
+  "Place both the bolt and the washer in the tray."
+ ],
+ "parts": [
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.496,
+     -0.219
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180
+   }
+  },
+  {
+   "id": "bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.956,
+     -0.009
+    ],
+    "jitter": [
+     0.02,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "seat": "tray"
+  },
+  {
+   "part": "bolt",
+   "seat": "tray"
+  }
+ ]
+}

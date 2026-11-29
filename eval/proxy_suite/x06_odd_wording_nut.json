@@ -1,0 +1,49 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x06_odd_wording_nut",
+ "description": "Unusual wording: M30 nut into hex_m30.",
+ "instructions": [
+  "Tidy up: the hex nut belongs in its socket on the fixture.",
+  "Return the nut to its home on the cyan block.",
+  "The nut goes where it fits.",
+  "Can you pop that nut into the matching six-sided recess?"
+ ],
+ "parts": [
+  {
+   "id": "nut",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.7,
+     -0.3
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  }
+ ],
+ "clutter": [
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "nut_m12"
+  }
+ ]
+}

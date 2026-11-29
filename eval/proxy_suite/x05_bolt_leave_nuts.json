@@ -1,0 +1,101 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x05_bolt_leave_nuts",
+ "description": "Negation: bolt to tray, the two nuts stay.",
+ "instructions": [
+  "Put the bolt in the tray and leave the nuts where they are.",
+  "Move only the bolt into the tray; do not touch the nuts.",
+  "Tray the bolt. Leave both nuts alone.",
+  "Everything stays except the bolt, which goes into the tray."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.72,
+     -0.34
+    ],
+    "jitter": [
+     0.03,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  },
+  {
+   "id": "n1",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.5,
+     -0.14
+    ],
+    "jitter": [
+     0.03,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  },
+  {
+   "id": "n2",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.92,
+     -0.12
+    ],
+    "jitter": [
+     0.03,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "bolt",
+   "seat": "tray"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "n1",
+   "not_in": [
+    "tray",
+    "hex_m24",
+    "hex_m30",
+    "hex_m36"
+   ]
+  },
+  {
+   "part": "n2",
+   "not_in": [
+    "tray",
+    "hex_m24",
+    "hex_m30",
+    "hex_m36"
+   ]
+  }
+ ]
+}

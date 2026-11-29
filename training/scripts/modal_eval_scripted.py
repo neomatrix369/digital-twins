@@ -34,6 +34,7 @@ if REMOTE:
 else:
     POLICY = Path(os.environ.get("RC_EVAL_REPO") or (se.checkout(_REF, CACHE) if _REF else se.REPO)).resolve()
     ENGINE = Path(os.environ.get("RC_EVAL_ENGINE") or se.default_engine(POLICY, CACHE)).resolve()
+SUITE_DIR = Path(os.environ.get("RC_EVAL_SUITE") or se.SUITE)   # another pack folder, e.g. eval/proxy_suite
 IGNORE = ["**/.git", "**/.git/**", "**/.venv/**", "**/__pycache__/**", "eval/runs/**", "training/data/**",
           "**/*.mp4", "**/*.parquet", "**/*.safetensors"]
 
@@ -45,7 +46,7 @@ image = (
     .env({"MUJOCO_GL": "egl", "LP_NUM_THREADS": "2", "PYTHONUNBUFFERED": "1"})
     .add_local_dir(str(ENGINE), "/engine", ignore=IGNORE)
     .add_local_dir(str(POLICY), "/policy", ignore=IGNORE)
-    .add_local_dir(str(se.SUITE), "/suite", ignore=IGNORE)
+    .add_local_dir(str(SUITE_DIR), "/suite", ignore=IGNORE)
     .add_local_file(str(SCRIPT_DIR / "scripted_eval.py"), "/eval/scripted_eval.py")
 )
 app = modal.App("rc-scripted-eval", image=image)
@@ -64,7 +65,7 @@ def episode(job: dict) -> dict:
 def main(tasks: str = "suite,regression", seeds: str = "0-7", profile: str = "", out: str = "", ref: str = ""):
     if ref and ref != _REF:
         raise SystemExit("pass the ref as RC_EVAL_REF=<ref> (it picks the checkout baked into the image)")
-    jobs = se.build_jobs(tasks, se.parse_seeds(seeds), se.SUITE, profile)
+    jobs = se.build_jobs(tasks, se.parse_seeds(seeds), SUITE_DIR, profile)
     out_p = Path(out) if out else se.REPO / "eval" / "runs" / time.strftime("modal-%Y%m%d-%H%M%S")
     (out_p / "journals").mkdir(parents=True, exist_ok=True)
     meta = {"repo": str(POLICY), "commit": se.git_desc(POLICY), "engine": str(ENGINE), "jobs": len(jobs),

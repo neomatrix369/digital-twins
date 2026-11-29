@@ -1,0 +1,64 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x11_bolt_middle_hole",
+ "description": "Explicit seat: M16 bolt in tray vs M24 bolt to the middle hole.",
+ "instructions": [
+  "Put the longer bolt in the middle hole and the shorter one in the tray.",
+  "Shorter bolt to the tray, longer bolt into the M24 bore."
+ ],
+ "parts": [
+  {
+   "id": "long",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.64,
+     -0.34
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  },
+  {
+   "id": "short",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.8,
+     -0.2
+    ],
+    "jitter": [
+     0.05,
+     0.04
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "long",
+   "seat": "bore_m24"
+  },
+  {
+   "part": "short",
+   "seat": "tray"
+  }
+ ],
+ "spawn_swap": true
+}

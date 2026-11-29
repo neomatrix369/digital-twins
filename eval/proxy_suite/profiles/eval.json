@@ -1,0 +1,14 @@
+{
+  "profile": "eval",
+  "light": {"azimuth_deg": 50, "elevation_deg": [50, 80], "intensity": [0.75, 1.25], "kelvin": [4200, 7200],
+            "ambient": [0.85, 1.15]},
+  "table_tint": 0.08,
+  "fixture_shade": 0.08,
+  "part_shade": 0.06,
+  "camera_jitter": {"pos_m": 0.025, "rot_deg": 2.5},
+  "sky_rotation": true,
+  "rooms": ["workshop", "office", "industrial_bay", "real_cell"],
+  "fixture_pose": {"xy_m": 0.05, "yaw_deg": 25},
+  "clutter": {"max": 3, "touching": true},
+  "notes": "Hidden-style stand-in for the organisers' private eval profile: every public range widened (fixture +-5 cm / +-25 deg vs +-4 cm / +-15 deg, camera jitter, light), clutter up to 3 and allowed to touch the parts, one of the four rooms per seed."
+}

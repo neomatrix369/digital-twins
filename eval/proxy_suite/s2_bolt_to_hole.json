@@ -1,0 +1,10 @@
+{
+  "task_id": "s2_bolt_to_hole", "kind": "tabletop", "visibility": "hidden", "wire_id": "2",
+  "instructions": ["Insert the bolt into the hole that matches its size.", "Put the bolt in its matching hole.",
+                   "Stand the bolt in the hole that fits it."],
+  "clutter": [{"part": "washer_m12"}, {"part": "washer_m20"}],
+  "description": "S2 proxy: an M24x70 bolt lying off the fixture's -y side goes in the 28 mm hole.",
+  "parts": [{"id": "bolt", "part": "bolt_m24x70",
+             "spawn": {"xy": [0.72, -0.22], "jitter": [0.05, 0.05], "yaw_deg": 0, "yaw_jitter_deg": 30}}],
+  "goals": [{"part": "bolt", "seat": "bore_m24"}], "ordered": false
+}

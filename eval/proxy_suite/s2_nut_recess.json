@@ -1,0 +1,10 @@
+{
+  "task_id": "s2_nut_recess", "kind": "tabletop", "visibility": "hidden", "wire_id": "4",
+  "instructions": ["Drop the nut into its matching hex recess.", "Set the M24 nut into the hexagonal recess that fits it.",
+                   "Move the nut to its socket on the fixture."],
+  "clutter": [{"part": "washer_m16"}],
+  "description": "S2 proxy: unusual wording (recess / socket, no 'pocket'); an M24 nut to the hex_m24 pocket.",
+  "parts": [{"id": "nut", "part": "nut_m24",
+             "spawn": {"xy": [0.72, -0.22], "jitter": [0.05, 0.05], "yaw_deg": 0, "yaw_jitter_deg": 30}}],
+  "goals": [{"part": "nut", "seat": "hex_m24"}], "ordered": false
+}

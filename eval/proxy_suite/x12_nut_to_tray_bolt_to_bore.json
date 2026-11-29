@@ -1,0 +1,68 @@
+{
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "task_id": "x12_nut_to_tray_bolt_to_bore",
+ "description": "Mixed seats: nut to tray, bolt to its bore.",
+ "instructions": [
+  "Put the nut in the tray and the bolt in its matching hole.",
+  "Bolt into the hole it fits; nut into the tray."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.64,
+     -0.38
+    ],
+    "jitter": [
+     0.04,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.88,
+     -0.18
+    ],
+    "jitter": [
+     0.04,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "tray"
+  },
+  {
+   "part": "bolt",
+   "seat": "bore_m30"
+  }
+ ],
+ "clutter": [
+  {
+   "part": "washer_m16"
+  }
+ ]
+}

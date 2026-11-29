@@ -1,0 +1,35 @@
+{
+ "task_id": "b02_nut_plus_y_to_pocket",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "description": "M30 nut on the +y side near the robot (left pad's blind band) -> hex_m30.",
+ "instructions": [
+  "Seat the nut in the hex pocket that matches its size.",
+  "Put the nut in its matching pocket."
+ ],
+ "parts": [
+  {
+   "id": "nut",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.496,
+     0.381
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 180
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  }
+ ]
+}

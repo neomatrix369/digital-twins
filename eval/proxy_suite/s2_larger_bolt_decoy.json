@@ -1,0 +1,13 @@
+{
+  "task_id": "s2_larger_bolt_decoy", "kind": "tabletop", "visibility": "hidden", "wire_id": "3",
+  "instructions": ["Put the larger bolt in the hole that matches its size.", "Insert the longer bolt into its matching hole.",
+                   "Seat the larger of the two bolts in its hole."],
+  "description": "S2 proxy: M24x70 to the 28 mm hole; the M16x50 is a decoy (no hole).",
+  "parts": [{"id": "big", "part": "bolt_m24x70",
+             "spawn": {"xy": [0.70, -0.34], "jitter": [0.04, 0.025], "yaw_deg": 0, "yaw_jitter_deg": 30}},
+            {"id": "small", "part": "bolt_m16x50",
+             "spawn": {"xy": [0.70, -0.15], "jitter": [0.04, 0.025], "yaw_deg": 0, "yaw_jitter_deg": 30}}],
+  "goals": [{"part": "big", "seat": "bore_m24"}],
+  "decoys": [{"part": "small", "not_in": ["bore_m16", "bore_m24", "bore_m30"]}],
+  "ordered": false, "spawn_swap": true
+}
