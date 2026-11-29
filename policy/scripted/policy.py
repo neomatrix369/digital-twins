@@ -197,6 +197,7 @@ class ScriptedTray(Policy):
         self.wide_todo: list = []
         self.wide_q = None
         self.wide_fresh = False      # the detections in hand are a merged wide look
+        self.tray_nudges = 0        # pushes of a bolt resting across the tray's rim (fallback._review)
         self.missing_looks = 0       # second looks for a named part that was never placed (fallback._review)
         self.gc_total = None         # goal-copy: goals it found the first time it was used
         self.images0 = self.goal_images = None   # step-0 / goal views (verify looks compare against them)
@@ -635,6 +636,37 @@ class ScriptedTray(Policy):
             self.wide_views = None
             return False
         self.phase = "wide"
+        return True
+
+    def _nudge_tray(self, step: int) -> bool:
+        """Every part is released over the tray but the episode runs on: a bolt that rests across the outer rim is
+        pushed in, toward the block, with the closed fingers (pads above the rim)."""
+        goals = list(self.done_goals)
+        if self.goal is not None and self.placed > len(goals):
+            goals.append(self.goal)
+        if self.tray_nudges >= 1 or step > 1000 or self.fixture is None or not goals \
+                or any(g.get("seat") != "tray" or g.get("pose") for g in goals) \
+                or not any(g.get("kind") == "bolt" for g in goals):
+            return False
+        fx, fy, fyaw = self.fixture
+        ex, ey = np.array([math.cos(fyaw), math.sin(fyaw)]), np.array([-math.sin(fyaw), math.cos(fyaw)])
+        z = -0.187 + 0.131 + 0.024
+        sweeps, yaw = [((-0.185, ly), (-0.085, ly)) for ly in (-0.05, 0.05, 0.0)], fyaw + math.pi / 2
+        R = ik.rot_topdown(_near(yaw, _tool_yaw(self._last_q())))
+        q, path = self._last_q(), []
+        for (x0, y0), (x1, y1) in sweeps:
+            s0, s1 = np.array([fx, fy]) + ex * x0 + ey * y0, np.array([fx, fy]) + ex * x1 + ey * y1
+            for k, (xy, h) in enumerate(((s0, CARRY_Z), (s0, z), (s1, z), (s1, CARRY_Z))):
+                seg = (motion.move_to(q, [*xy, h], R) if k == 0
+                       else motion.cart_path(q, [*xy, h], R, step=0.005 if k == 2 else None))
+                if seg is None or not all(inside(p) for p in seg):
+                    return False
+                path += seg
+                q = seg[-1] if seg else q
+        self.tray_nudges += 1
+        self._say("released over the tray but not done: pushing the bolt off the rim, into the tray")
+        self._push(path, 0.0); self._hold(4, 0.0)
+        self.phase = "done"
         return True
 
     def _wants_left(self, text: str) -> list:
