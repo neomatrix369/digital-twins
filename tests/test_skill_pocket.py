@@ -94,3 +94,31 @@ def test_insert_releases_matching_m30_deeper(monkeypatch, kind, expected_z):
 
     release_target = descend.call_args_list[2].args[1]
     assert release_target == pytest.approx([0.6, -0.1, expected_z])
+
+
+@pytest.mark.parametrize("kind, shift, refined, expected, refines", [
+    ("nut_m30", .003, (0.602, -0.1, 0.01), (0.602, -0.1), True),
+    ("nut_m30", .003, None, (0.603, -0.1), True),
+    ("nut_m30", .003, (0.61, -0.1, 0.01), (0.603, -0.1), True),
+    ("nut_m30", .001, (0.601, -0.1, 0.01), None, False),
+    ("nut_m24", .003, (0.602, -0.1, 0.01), (0.603, -0.1), False),
+])
+def test_matching_m30_uses_supported_refined_pocket(monkeypatch, kind, shift, refined, expected, refines):
+    policy = SimpleNamespace(episode="episode", fixture=(0.6, -0.1, 0.0), _say=Mock())
+    st = skill_pocket._state(policy)
+    st.seat = "hex_m30"
+    st.target = {"kind": kind}
+    monkeypatch.setattr(perception, "view_settled", lambda *_: True)
+    monkeypatch.setattr(skill_pocket, "_rgb", lambda _: None)
+    monkeypatch.setattr(skill_pocket, "seat_pose", lambda *_: (0.6, -0.1, 0.0, -0.072, -0.085))
+    monkeypatch.setattr(skill_pocket, "measure_pocket",
+                        lambda *_: {"xy": (0.6 + shift, -0.1), "score": 1.0, "shift": shift})
+    refine = Mock(return_value=refined)
+    insert = Mock()
+    monkeypatch.setattr(skill_pocket, "refine_seat", refine)
+    monkeypatch.setattr(skill_pocket, "_insert", insert)
+
+    skill_pocket._look_pocket_and_insert(policy, None, None)
+
+    assert refine.called == refines
+    insert.assert_called_once_with(policy, st, expected)
