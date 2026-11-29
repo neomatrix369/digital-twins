@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import io
 import math
+import os
 import time
 from collections import deque
 from typing import Any
@@ -41,6 +42,9 @@ HELD = (0.12, 0.92)    # proprio gripper after closing: ~0.07 = closed on nothin
 SETTLE_STEPS = 3       # let the arm (which lags its command ~1 step) reach the bottom before closing
 MAX_ATTEMPTS = 3
 CHUNK = 16
+# "stand the bolt upright in the tray": "hole_v2" (skill_hole.run_tray_standing, as in run #310: hidden 2 = 85.8)
+# or "main" (skill_hole.run + plan_stand_in_tray, as in run #336: hidden 2 = 24.9); RC_STAND_TRAY overrides for A/B runs
+STAND_TRAY = os.environ.get("RC_STAND_TRAY", "hole_v2")
 MAX_GOALS = 4          # never more placements than this (a task has 1-2; "every washer" a few)
 LOOK_Z = 0.22          # gripperframe height for close-up size checks ("the smaller bolt")
 UNROTATED_MOUNT_OFFSET = 7 * math.pi / 8
@@ -180,6 +184,7 @@ class ScriptedTray(Policy):
         self.log: list[str] = []
         self.evidence = None       # planner.GoalEvidence from the step-0 vs goal images
         self.n_goals = None        # placed + remaining goals at the latest survey
+        self.stand_ly = None       # a later goal stands a bolt in the tray: keep the rest of the tray free
         self.placed = 0            # bumped by the tray path and by the seat skills
         self.goal = None           # the goal being worked on
         self.done_goals: list = [] # {kind, seat} of the placed goals: the planner skips the wants they satisfied
@@ -432,7 +437,10 @@ class ScriptedTray(Policy):
     def _plan_place(self, grip: float) -> bool:
         fx, fy, fyaw = self.fixture
         tx, ty = self._tray_xy()
-        if (self.n_goals or 1) > 1:             # several parts for the tray: one half each, so they don't stack
+        if self.stand_ly is not None:           # a bolt will stand in the tray later: keep the rest of it free
+            dy = 0.085
+            tx, ty = tx - math.sin(fyaw) * dy, ty + math.cos(fyaw) * dy
+        elif (self.n_goals or 1) > 1:           # several parts for the tray: one half each, so they don't stack
             dy = -0.04 if self.placed % 2 == 0 else 0.04
             tx, ty = tx - math.sin(fyaw) * dy, ty + math.cos(fyaw) * dy
         yaw0 = _tool_yaw(self._last_q())
@@ -496,7 +504,7 @@ class ScriptedTray(Policy):
 
     @staticmethod
     def _stand_tray(goal):
-        return (goal["seat"] == "tray" and goal["kind"] == "bolt" and goal.get("pose") == "standing"
+        return (STAND_TRAY == "main" and goal["seat"] == "tray" and goal["kind"] == "bolt" and goal.get("pose") == "standing"
                 and goal["part"]["length"] > 0.075)
 
     def _try_stack_view(self, dets):
@@ -819,6 +827,13 @@ class ScriptedTray(Policy):
                 self.goal = goals[0]
             if goals and (goals[0]["seat"] != "tray" or self._stand_tray(goals[0])):
                 self._plan_seat(goals[0], obs, joints, [g for g in goals[1:] if g["seat"] != "tray"], dets=dets); return
+            later = [g for g in goals[1:] if g["seat"] == "tray" and g["kind"] == "bolt" and g.get("pose") == "standing"]
+            if later and self.stand_ly is None and STAND_TRAY == "hole_v2":
+                self.stand_ly = -0.085           # the earlier tray part goes to the far +y end of the tray
+                self._say("a bolt stands in the tray later: the other part goes to the far end of the tray")
+            if goals and STAND_TRAY == "hole_v2" and goals[0].get("pose") == "standing" and goals[0]["kind"] == "bolt" \
+                    and skill_hole.run_tray_standing(self, goals[0], obs, joints) is not False:
+                return
             if goals:
                 self.todo = ["planned"] * len(goals)
                 self.target = goals[0]["part"]
