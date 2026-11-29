@@ -663,6 +663,10 @@ def plan_lay_down(q0, t: dict, bore: str, fixture, stationary=()):
     up = motion.cart_path(q0, [gf0[0], gf0[1], lift_z], R)
     if not up or not all(_safe(q) for q in up):
         return None
+    side = np.array([-away[1], away[0]])
+    offsets = [(s * away, s, 0.04) for s in (0.06, 0.0, 0.10)]
+    offsets += [(s * direction, s + 0.15, 0.06) for s in (0.08, 0.12, 0.16)
+                for direction in (side, -side, (away + side) / math.sqrt(2), (away - side) / math.sqrt(2))]
     cands = []
     for k in range(16):
         ang = 2 * math.pi * k / 16
@@ -670,21 +674,24 @@ def plan_lay_down(q0, t: dict, bore: str, fixture, stationary=()):
         d = h * math.cos(LAY_ELEV) + np.array([0.0, 0.0, math.sin(LAY_ELEV)])
         Rr = _rot_between(u, d)
         R_lay = Rr @ R
-        for shift in (0.06, 0.0, 0.10):
-            dest = gf0[:2] + away * shift
+        points = _GRIPPER_PTS @ R_lay.T
+        gz = max(TABLE_Z + 0.5 * b["af"] + 0.012 - (d * reach)[2],
+                 TABLE_Z + 0.012 - points[:, 2].min())
+        low_points = points[points[:, 2] + gz < BLOCK_TOP_Z + PAD_CLEAR, :2]
+        for offset, cost, bolt_clear in offsets:
+            dest = gf0[:2] + offset
             head_xy = dest + (d * reach)[:2]
             land = head_xy - h[:2] * 0.5 * L                    # it pivots on the head and falls back along -h
             ends = (head_xy, head_xy - h[:2] * L)
             if not (VIEW_X[0] <= land[0] <= VIEW_X[1] and VIEW_Y[0] <= land[1] <= VIEW_Y[1]):
                 continue
-            if min(fixture_gap(fixture, e) for e in ends) < 0.04:
+            if min(fixture_gap(fixture, e) for e in ends) < bolt_clear:
                 continue
             if any(math.dist(land, xy) < 0.10 for xy in stationary):
                 continue
-            # lowest release height: the head bottom and every gripper point clear of the table
-            gz = max(TABLE_Z + 0.5 * b["af"] + 0.012 - (d * reach)[2],
-                     max(TABLE_Z + 0.012 - (R_lay @ p)[2] for p in _GRIPPER_PTS))
-            score = math.acos(max(-1.0, min(1.0, float(u @ d)))) - 0.5 * float(h[:2] @ away) + 2.0 * shift
+            if any(fixture_gap(fixture, pt) < PAD_CLEAR for pt in low_points + dest):
+                continue
+            score = math.acos(max(-1.0, min(1.0, float(u @ d)))) - 0.5 * float(h[:2] @ away) + 2.0 * cost
             cands.append((score, R_lay, dest, gz, land, h))
             break
     for score, R_lay, dest, gz, land, h in sorted(cands, key=lambda c: c[0])[:6]:
