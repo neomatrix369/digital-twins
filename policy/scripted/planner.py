@@ -24,6 +24,8 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 
+from . import detector
+
 # ------------------------------------------------------------------ kit and seats
 BOLT_SIZES = (16, 24, 30)
 NUT_SIZES = (24, 30, 36)
@@ -337,8 +339,28 @@ def footprint(d: dict) -> float:
     return max(d["length"], d["width"])
 
 
+def _learned_scores(d: dict) -> dict[str, float] | None:
+    """Kind scores from the YOLO tag (detector.py) when it is confident, else None."""
+    lab = detector.label(d)
+    if lab is None:
+        return None
+    kind, size, _standing = lab
+    if kind == "bolt" and size in BOLT_SEAT:
+        s = {"bolt": 1.0, "nut": 0.0, "washer": 0.0}
+    elif kind == "nut" and size in NUT_SEAT:
+        s = {"bolt": 0.0, "nut": 1.0, "washer": 0.0}
+    elif kind == "washer":
+        s = {"bolt": 0.0, "nut": 0.0, "washer": 1.0 if size == 33 else 0.45}   # small washers: as the classic rule
+    else:                                   # clutter nuts (M12-M20): not a task part
+        s = {"bolt": 0.0, "nut": 0.0, "washer": 0.0}
+    return {**s, "any": max(s.values())}
+
+
 def kind_scores(d: dict) -> dict[str, float]:
     """Soft kind of one detection (task-sized parts only; clutter scores low everywhere)."""
+    learned = _learned_scores(d)
+    if learned is not None:
+        return learned
     L, W, hole = d["length"], d["width"], d.get("hole", 0.0)
     e = L / max(W, 1e-3)
     D = footprint(d)
@@ -375,6 +397,9 @@ def kind_scores(d: dict) -> dict[str, float]:
 
 
 def size_of(d: dict, kind: str) -> int:
+    lab = detector.label(d)
+    if lab is not None and lab[0] == kind and lab[1] in (BOLT_SEAT if kind == "bolt" else NUT_SEAT):
+        return lab[1]
     if kind == "bolt":
         return min(BOLT_LEN, key=lambda s: abs(BOLT_LEN[s] - d["length"]))
     if kind == "nut":

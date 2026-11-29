@@ -37,21 +37,33 @@ else:
 IGNORE = ["**/.git", "**/.git/**", "**/.venv/**", "**/__pycache__/**", "eval/runs/**", "training/data/**",
           "**/*.mp4", "**/*.parquet", "**/*.safetensors"]
 
-image = (
+# RC_EVAL_WEIGHTS=<dir>: a local weights snapshot mounted as /weights (RC_WEIGHTS_DIR), e.g. one holding
+# detector/parts.pt; the image then also gets the judged image's ultralytics (CPU torch) to run it.
+WEIGHTS = os.environ.get("RC_EVAL_WEIGHTS", "")
+base = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("libegl1", "libgl1", "libgles2", "libegl-mesa0", "libgl1-mesa-dri")
     .pip_install("mujoco==4.0.1", "numpy==2.2.6", "pillow==13.0.0", "scipy==1.18.1",
                  "opencv-contrib-python-headless==4.13.0.92")
-    .env({"MUJOCO_GL": "egl", "LP_NUM_THREADS": "2", "PYTHONUNBUFFERED": "1"})
+)
+if WEIGHTS:
+    base = (base.pip_install("torch", "torchvision", index_url="https://download.pytorch.org/whl/cpu")
+            .pip_install("ultralytics==8.4.216"))
+image = (
+    base
+    .env({"MUJOCO_GL": "egl", "LP_NUM_THREADS": "2", "PYTHONUNBUFFERED": "1",
+          **({"RC_WEIGHTS_DIR": "/weights", "YOLO_CONFIG_DIR": "/tmp/yolo"} if WEIGHTS else {})})
     .add_local_dir(str(ENGINE), "/engine", ignore=IGNORE)
     .add_local_dir(str(POLICY), "/policy", ignore=IGNORE)
     .add_local_dir(str(se.SUITE), "/suite", ignore=IGNORE)
     .add_local_file(str(SCRIPT_DIR / "scripted_eval.py"), "/eval/scripted_eval.py")
 )
+if WEIGHTS:
+    image = image.add_local_dir(WEIGHTS, "/weights")
 app = modal.App("rc-scripted-eval", image=image)
 
 
-@app.function(cpu=2.0, memory=4096, timeout=30 * 60, max_containers=150)
+@app.function(cpu=2.0, memory=6144, timeout=30 * 60, max_containers=150)
 def episode(job: dict) -> dict:
     sys.path.insert(0, str(SCRIPT_DIR))
     import scripted_eval  # noqa: PLC0415

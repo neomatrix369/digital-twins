@@ -208,6 +208,11 @@ class ScriptedTray(Policy):
             vlm_planner.load(self._say)
         except Exception as exc:  # pragma: no cover
             self._say(f"vlm planner load error: {exc!r}")
+        try:                           # learned part labels (detector.py): only with /weights/detector/parts.pt
+            from . import detector
+            detector.load(self._say)
+        except Exception as exc:  # pragma: no cover
+            self._say(f"detector load error: {exc!r}")
 
     # ---------------------------------------------------------------- helpers
     def _say(self, msg: str) -> None:
