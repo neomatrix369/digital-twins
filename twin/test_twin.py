@@ -42,16 +42,17 @@ class PolicyDispatchTest(unittest.TestCase):
             policy._step(obs)
         self.assertEqual(policy.phase, "check")
 
-    def test_short_standing_tray_goal_dispatch(self):
+    def test_standing_tray_goal_dispatch_by_size(self):
         for length, size, kind, pose, accepts, expected in (
             (0.067, 16, "bolt", "standing", True, "short"),
             (0.075, 16, "bolt", "standing", True, "short"),
-            (0.076, 16, "bolt", "standing", True, "seat"),
+            (0.076, 16, "bolt", "standing", True, "short"),
             (0.067, 16, "bolt", "standing", False, "tray"),
             (0.067, 16, "bolt", None, True, "tray"),
             (0.067, 24, "nut", "standing", True, "tray"),
-            (0.075, 24, "bolt", "standing", True, "tray"),
-            (0.089, 24, "bolt", "standing", True, "seat"),
+            (0.075, 24, "bolt", "standing", True, "short"),
+            (0.089, 24, "bolt", "standing", True, "short"),
+            (0.089, 24, "bolt", "standing", False, "seat"),
             (0.115, 30, "bolt", "standing", True, "seat"),
             (0.067, None, "bolt", "standing", True, "tray"),
         ):

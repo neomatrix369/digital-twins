@@ -817,12 +817,12 @@ class ScriptedTray(Policy):
             self._say(f"plan ({self.placed}/{self.n_goals} placed): {planner.describe(goals)}")
             if goals:
                 self.goal = goals[0]
+                if (self.goal["seat"] == "tray" and self.goal["kind"] == "bolt"
+                        and self.goal.get("pose") == "standing" and self.goal.get("size") in (16, 24)
+                        and skill_hole.run_tray_standing(self, self.goal, obs, joints) is not False):
+                    return
             if goals and (goals[0]["seat"] != "tray" or self._stand_tray(goals[0])):
                 self._plan_seat(goals[0], obs, joints, [g for g in goals[1:] if g["seat"] != "tray"], dets=dets); return
-            if (goals and goals[0]["seat"] == "tray" and goals[0]["kind"] == "bolt"
-                    and goals[0].get("pose") == "standing" and goals[0].get("size") == 16):
-                if skill_hole.run_tray_standing(self, goals[0], obs, joints) is not False:
-                    return
             if goals:
                 self.todo = ["planned"] * len(goals)
                 self.target = goals[0]["part"]
