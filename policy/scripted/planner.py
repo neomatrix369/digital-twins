@@ -749,6 +749,8 @@ def plan_goals(instruction: str, dets: list[dict], fixture_pose=None, goal_image
     if wseat is None:
         goals = [g for g in goals if g.get("on") != "washer"]
     _swap_washer_bolt(goals, ev)
+    if wants and all(w.seat == "tray" and w.on is None for w in wants):
+        goals = [g for g in goals if g["seat"] == "tray"]     # the text sends every part to the tray: never a bore
     if refine_bores and not done and len(wants) == len(goals) == 1 and original_evidence is not None:
         w, g = wants[0], goals[0]
         if (w.kind == "bolt" and w.count == 1 and w.size is None and w.select is None
