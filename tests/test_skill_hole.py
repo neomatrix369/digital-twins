@@ -1,5 +1,6 @@
 from unittest.mock import Mock, patch
 
+from policy.scripted import skill_hole_i14
 from policy.scripted.skill_hole import HoleRun
 
 
@@ -148,6 +149,25 @@ def test_carry_clears_fixture_rejects_low_tip_in_footprint():
         assert _carry_clears_fixture([np.zeros(6)], fixture, d=0.12, below=0.11, sigma=1.0) is False
     with patch("policy.scripted.geom.gripperframe", return_value=T_high):
         assert _carry_clears_fixture([np.zeros(6)], fixture, d=0.12, below=0.11, sigma=1.0) is True
+
+
+def test_lay_down_moves_the_tilted_pads_clear_of_the_fixture():
+    import math
+
+    from policy.scripted import perception
+
+    fixture = (0.598, 0.043, math.radians(-75))
+    stationary = [(0.628, -0.314), (0.473, -0.429), (0.771, -0.178)]
+    grasp, tall = skill_hole_i14.plan_upright_grasp(
+        perception.SURVEY_Q, {"xy": (0.717, -0.084)}, "bore_m16", fixture, leaning=True,
+    )
+    lay = skill_hole_i14.plan_lay_down(grasp[-1][0], tall, "bore_m16", fixture, stationary)
+    assert lay
+    release = skill_hole_i14.geom.gripperframe(next(q for q, grip in lay if grip == 1.0))
+    points = skill_hole_i14._GRIPPER_PTS @ release[:3, :3].T + release[:3, 3]
+    for point in points:
+        if point[2] < skill_hole_i14.BLOCK_TOP_Z + skill_hole_i14.PAD_CLEAR:
+            assert skill_hole_i14.fixture_gap(fixture, point[:2]) >= skill_hole_i14.PAD_CLEAR
 
 
 def test_standing_tray_only_places_after_confirming_shank_regrasp():
