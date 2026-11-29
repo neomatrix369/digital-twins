@@ -45,6 +45,7 @@ CHUNK = 16
 MAX_GOALS = 4          # never more placements than this (a task has 1-2; "every washer" a few)
 LOOK_Z = 0.22          # gripperframe height for close-up size checks ("the smaller bolt")
 UNROTATED_MOUNT_OFFSET = 7 * math.pi / 8
+MISSING_LOOKS = 2      # whole-table looks for a named part that was never placed
 WIDE_LOOKS = 3         # goal-copy hook: wide looks (perception_wide.extra_views) per episode
 GOAL_COPY = True       # goal-copy hook: goal_copy.goal_targets when the planner finds nothing
 VERIFY_LOOKS = 0       # goal-copy hook: fallback.py's review owns "done" (seat check + retry rounds)
@@ -196,6 +197,8 @@ class ScriptedTray(Policy):
         self.wide_todo: list = []
         self.wide_q = None
         self.wide_fresh = False      # the detections in hand are a merged wide look
+        self.tray_nudges = 0        # pushes of a bolt resting across the tray's rim (fallback._review)
+        self.missing_looks = 0       # second looks for a named part that was never placed (fallback._review)
         self.gc_total = None         # goal-copy: goals it found the first time it was used
         self.images0 = self.goal_images = None   # step-0 / goal views (verify looks compare against them)
         self.evidence0 = None        # the step-0 evidence (a verify look replaces self.evidence)
@@ -635,6 +638,83 @@ class ScriptedTray(Policy):
         self.phase = "wide"
         return True
 
+    def _nudge_tray(self, step: int) -> bool:
+        """Every part is released over the tray but the episode runs on: a bolt that rests across the outer rim is
+        pushed in, toward the block, with the closed fingers (pads above the rim)."""
+        goals = list(self.done_goals)
+        if self.goal is not None and self.placed > len(goals):
+            goals.append(self.goal)
+        if self.tray_nudges >= 1 or step > 1000 or self.fixture is None or not goals \
+                or any(g.get("seat") != "tray" or g.get("pose") for g in goals) \
+                or not any(g.get("kind") == "bolt" for g in goals):
+            return False
+        fx, fy, fyaw = self.fixture
+        ex, ey = np.array([math.cos(fyaw), math.sin(fyaw)]), np.array([-math.sin(fyaw), math.cos(fyaw)])
+        z = -0.187 + 0.131 + 0.024
+        sweeps, yaw = [((-0.185, ly), (-0.085, ly)) for ly in (-0.05, 0.05, 0.0)], fyaw + math.pi / 2
+        R = ik.rot_topdown(_near(yaw, _tool_yaw(self._last_q())))
+        q, path = self._last_q(), []
+        for (x0, y0), (x1, y1) in sweeps:
+            s0, s1 = np.array([fx, fy]) + ex * x0 + ey * y0, np.array([fx, fy]) + ex * x1 + ey * y1
+            for k, (xy, h) in enumerate(((s0, CARRY_Z), (s0, z), (s1, z), (s1, CARRY_Z))):
+                seg = (motion.move_to(q, [*xy, h], R) if k == 0
+                       else motion.cart_path(q, [*xy, h], R, step=0.005 if k == 2 else None))
+                if seg is None or not all(inside(p) for p in seg):
+                    return False
+                path += seg
+                q = seg[-1] if seg else q
+        self.tray_nudges += 1
+        self._say("released over the tray but not done: pushing the bolt off the rim, into the tray")
+        self._push(path, 0.0); self._hold(4, 0.0)
+        self.phase = "done"
+        return True
+
+    def _wants_left(self, text: str) -> list:
+        """What the instruction asks for that has not been placed."""
+        done = [dict(g) for g in self.done_goals]
+        if self.goal is not None and self.placed > len(done):
+            done.append({"kind": self.goal["kind"], "seat": self.goal["seat"]})
+        return planner._remaining(planner.parse_instruction(text), done)
+
+    def _look_for_missing(self, text, dets, joints) -> bool:
+        """The plan ran out but the instruction names more parts: look over the whole table and plan again."""
+        if self.missing_looks >= MISSING_LOOKS or not self._wants_left(text) or self.placed >= MAX_GOALS:
+            return False
+        self.missing_looks += 1
+        self.wide_views = [(list(dets), np.asarray(joints, float))]
+        self.wide_todo = list(perception_wide.extra_views())
+        if not self._wide_next():
+            self.wide_views = None
+            return False
+        self._say(f"not placed yet: {self._wants_left(text)}; looking over the whole table")
+        self.phase, self.skill, self.blocked, self.attempts = "wide", None, False, 0
+        return True
+
+    def _missing_goal(self, text, dets) -> list:
+        """One named tray part is left and the goal picture says one more part leaves its spot: that is the part, even
+        when its outline (half under a finger pad) does not look like its kind."""
+        if not self.missing_looks or self.evidence is None or self.fixture is None:
+            return []
+        wants = self._wants_left(text)
+        if len(wants) != 1 or wants[0].seat != "tray" or wants[0].pose or wants[0].on \
+                or wants[0].count not in (1, "all") or wants[0].select or wants[0].size:
+            return []
+        w, excluded, found = wants[0], planner.negated_kinds(text), []
+        for d in planner._clean(list(dets), self.fixture):
+            ch, ks = self.evidence.part_change(d), planner.kind_scores(d)
+            if max(d["length"], d["width"]) <= 0.016 or not ch > planner.MOVED:
+                continue
+            if any(v >= 1.0 and k in excluded for k, v in ks.items()):
+                continue
+            if any(math.dist(d["xy"], xy) < 0.05 for xy in self.tray_placed):
+                continue
+            found.append((ks.get(w.kind, 0.0), d["pixels"], d))
+        if not found:
+            return []
+        d = max(found, key=lambda f: f[:2])[2]
+        self._say(f"missing {w.kind}: the goal picture moves the part at {self._fmt(d)}")
+        return [{"kind": w.kind, "part": d, "size": None, "seat": "tray", "seat_from": "evidence"}]
+
     def _wide_next(self) -> bool:
         while self.wide_todo:
             q = np.asarray(self.wide_todo.pop(0), float)
@@ -822,6 +902,8 @@ class ScriptedTray(Policy):
             if not goals and (missing := self._find_unplanned_evidence_part(text, obs, joints, dets)) is not None:
                 self._say(f"reacquired {missing['kind']} at {self._fmt(missing['part'])} for {missing['seat']}")
                 goals = [missing]
+            if not goals:
+                goals = self._missing_goal(text, dets)
             if not goals and (need_more or fixture_missing):
                 if self._try_stack_view(dets):
                     return

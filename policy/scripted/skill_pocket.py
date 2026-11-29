@@ -19,7 +19,6 @@ import cv2
 import numpy as np
 
 from . import geom, ik, motion
-from .seat_refine import refine_seat
 
 TABLE_Z = -0.187
 # kit nuts: across flats, thickness (ISO 4032, engine manifest); pockets: the matching seat
@@ -35,7 +34,7 @@ GRIP_OVERLAP = 0.013      # how much of the nut's height the pads hold (from its
 CARRY_Z = 0.15
 INSERT_DEPTH = 0.004      # nut bottom this far below the pocket top when we let go (inside the 4 mm lead-in)
 M30_INSERT_DEPTH = 0.007
-CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
+CLOSE_STEPS, OPEN_STEPS, SETTLE = 10, 8, 3
 SIXTY = math.pi / 3
 RATIO = 1.3               # part pixels: V over the local background median
 
@@ -103,7 +102,7 @@ def _prism_mask(T, f, x, y, yaw, af, thick, shape, off):
     return m
 
 
-def part_mask(rgb: np.ndarray, robot: np.ndarray | None) -> np.ndarray:
+def part_mask(rgb: np.ndarray, robot: np.ndarray | None, *, shadow=False) -> np.ndarray:
     """Grey, bright, unsaturated pixels (the printed parts), not the robot or the cyan fixture."""
     from .perception import cyan_mask
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
@@ -111,6 +110,11 @@ def part_mask(rgb: np.ndarray, robot: np.ndarray | None) -> np.ndarray:
     excl = cv2.dilate(cyan_mask(rgb), np.ones((9, 9), np.uint8)).astype(bool)
     if robot is not None:
         excl |= robot
+    if shadow:
+        # A hard wrist shadow can split a bright nut into two components. Keep
+        # the shaded metal for a second fit, still excluding the arm and fixture.
+        metal = ((v > 125) & (s < 75) & ~excl).astype(np.uint8)
+        return cv2.morphologyEx(metal, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     # brighter than the local background (robust to the arm's shadow, which darkens nut and table alike)
     vf = v.astype(np.uint8).copy()
     vf[excl] = int(np.median(v[~excl]))
@@ -121,10 +125,10 @@ def part_mask(rgb: np.ndarray, robot: np.ndarray | None) -> np.ndarray:
     return m
 
 
-def measure_nut(rgb: np.ndarray, joints, xy_guess, robot: np.ndarray | None = None, sizes=None):
+def measure_nut(rgb: np.ndarray, joints, xy_guess, robot: np.ndarray | None = None, sizes=None, *, shadow=False):
     """Fit a lying hex nut (x, y, flat yaw, size) to the close-up wrist image. Returns a dict or None."""
     T, f = geom.wrist_camera(joints), geom.focal("wrist")
-    m = part_mask(rgb, robot)
+    m = part_mask(rgb, robot, shadow=shadow)
     n, lab, stats, cent = cv2.connectedComponentsWithStats(m, 8)
     if n <= 1:
         return None
@@ -201,13 +205,24 @@ def _hold(steps, n, g=None):
 
 def plan_look(q0, xy_guess, yaw_pref: float | None = None):
     """Joint path from q0 to the close-up view of a nut lying near xy_guess (gripper open). None if out of reach."""
-    yaw = tool_yaw(q0) if yaw_pref is None else yaw_pref
-    p, R = look_target(xy_guess, yaw, TABLE_Z + 0.026)
-    a = motion.move_to(q0, p, R)
-    if a is None:
-        return None
-    out = _steps(a, 1.0)
-    return out + _hold(out, 6)
+    from ..safety import inside
+    yaw0 = tool_yaw(q0) if yaw_pref is None else yaw_pref
+    first = None
+    # near the edge of the work area the usual view can leave the safe box: the safety layer would refuse it and the
+    # episode loses ~100 steps. Turn the wrist (the camera sits beside the tool) until the whole path is inside.
+    for dyaw in (0.0, math.pi / 2, -math.pi / 2, math.pi, math.pi / 4, -math.pi / 4):
+        p, R = look_target(xy_guess, yaw0 + dyaw, TABLE_Z + 0.026)
+        a = motion.move_to(q0, p, R)
+        if a is None:
+            if dyaw == 0.0:
+                return None
+            continue
+        out = _steps(a, 1.0)
+        out += _hold(out, 6)
+        if all(inside(q) for q in a):
+            return out
+        first = first or out
+    return first
 
 
 def grasp_z(kind: str) -> float:
@@ -251,6 +266,10 @@ def plan_insert(q0, fixture, kind: str, seat: str | None = None, slow: float = 0
     ty = tool_yaw(q0)
     yaw = nearest_yaw(flat, ty)
     R = ik.rot_topdown(yaw)
+    if kind in ("nut_m24", "nut_m30") and NUTS[kind][2] == seat and xy is not None:
+        # The closed pads hold these nuts about 0.7 mm along gripperframe +y from the tool axis.
+        # Compensate in the rotated tool frame, rather than shifting the measured pocket.
+        sx, sy = np.asarray([sx, sy]) - .0007 * R[:2, 1]
     p = geom.gripperframe(q0)[:3, 3]
     q = np.asarray(q0, float)
     out = []
@@ -283,7 +302,9 @@ def plan_insert(q0, fixture, kind: str, seat: str | None = None, slow: float = 0
             if w is None:
                 break
             out += _steps(w, 0.0) + _hold(_steps(w, 0.0), 2)
-    out += _hold(out, SETTLE) + _hold(out, OPEN_STEPS, 1.0)
+    # For the M24 pocket, let the tool settle at release before opening the pads.
+    settle = 6 if kind == "nut_m24" and seat == "hex_m24" else SETTLE
+    out += _hold(out, settle) + _hold(out, OPEN_STEPS, 1.0)
     r = motion.cart_path(out[-1][0], [sx, sy, CARRY_Z], R)
     if r is not None:
         out += _steps(r, 1.0)
@@ -338,7 +359,7 @@ def plan_knock(q0, nut: dict, fixture, travel: float = 0.07):
     if a1 is None:
         return None, None
     out += _steps(a1, 0.0)
-    for target, step in (([start[0], start[1], z], 0.008), ([end[0], end[1], z], 0.004), ([end[0], end[1], LOOK_Z], 0.008)):
+    for target, step in (([start[0], start[1], z], None), ([end[0], end[1], z], 0.004), ([end[0], end[1], LOOK_Z], None)):
         p = motion.cart_path(out[-1][0], target, R, step=step)
         if p is None:
             return None, None
@@ -522,9 +543,19 @@ def _look_and_pick(policy, obs, joints) -> None:
     partial_fit = (m is not None and m["iou"] >= 0.45 and NUTS[m["kind"]][2] == st.seat
                    and st.target["survey"].get("hole", 0.0) >= 0.1
                    and math.dist(m["xy"], st.target["xy"]) < 0.025)
-    if m is None or (m["iou"] < 0.5 and not partial_fit):        # fall back on the survey estimate
-        m = {"xy": st.target["xy"], "flat_yaw": st.target["flat_yaw"],
-             "kind": next((k for k, v in NUTS.items() if v[2] == st.seat), "nut_m30")}
+    if m is None or (m["iou"] < 0.5 and not partial_fit):
+        xy = st.target["xy"]
+        recovered = None
+        # Near the negative-y edge, the normal view can put a wrist shadow across the nut.
+        if xy[1] < -0.49 and st.target["survey"].get("hole", 0.0) >= 0.1:
+            recovered = measure_nut(rgb, joints, xy, mask, shadow=True)
+        if (recovered is not None and recovered["iou"] >= 0.85
+                and NUTS[recovered["kind"]][2] == st.seat and math.dist(recovered["xy"], xy) < 0.035):
+            m = recovered
+            policy._say(f"pocket: recovered nut through wrist shadow: {_fmt(m)}")
+        else:
+            m = {"xy": xy, "flat_yaw": st.target["flat_yaw"],
+                 "kind": next((k for k, v in NUTS.items() if v[2] == st.seat), "nut_m30")}
     elif st.seat and NUTS[m["kind"]][2] != st.seat:
         policy._say(f"pocket: close-up says {m['kind']}, plan said {st.seat}")
     st.target.update(m)
@@ -568,18 +599,13 @@ def _look_pocket_and_insert(policy, obs, joints) -> None:
     if not view_settled(joints, st.look_q, getattr(policy, "placed", 0) > 0):
         policy._hold(3); return
     sx, sy, flat, _, _ = seat_pose(policy.fixture, st.seat)
-    rgb = _rgb(obs)
-    m = measure_pocket(rgb, joints, (sx, sy), flat, st.seat)
-    min_shift = 0.0 if st.variant >= 2 else POCKET_MIN_SHIFT      # a retry trusts any good pocket fit
+    m = measure_pocket(_rgb(obs), joints, (sx, sy), flat, st.seat)
+    matching_m30 = st.target["kind"] == "nut_m30" and st.seat == "hex_m30"
+    matched_fit = m is not None and "model" in m and NUTS[st.target["kind"]][2] == st.seat
+    min_shift = 0.0 if st.variant >= 2 or matching_m30 or matched_fit else POCKET_MIN_SHIFT
     ok = m is not None and m["score"] < POCKET_MAX_COST and min_shift < m["shift"] < POCKET_MAX_SHIFT
     policy._say(f"pocket: {st.seat} close-up {None if m is None else _fmt(m)} -> {'use' if ok else 'ignore'}")
-    xy = m["xy"] if ok else None
-    if ok and st.seat == "hex_m30" and st.target["kind"] == "nut_m30":
-        refined = refine_seat(rgb, joints, st.seat, policy.fixture)
-        if refined is not None and math.dist(refined[:2], (sx, sy)) < POCKET_MAX_SHIFT:
-            xy = refined[:2]
-            policy._say(f"pocket: {st.seat} refined centre {xy}")
-    _insert(policy, st, xy)
+    _insert(policy, st, m["xy"] if ok else None)
 
 
 def _insert(policy, st, xy) -> None:
@@ -647,6 +673,11 @@ def _pocket_model(seat: str, n: int = 24) -> list[tuple[np.ndarray, float]]:
 def measure_pocket(rgb: np.ndarray, joints, xy_guess, flat_yaw: float, seat: str, span: float = 0.008):
     """Fit the pocket's hex edges (chamfer matching on Canny edges) near the expected pose. Returns
     {xy, flat_yaw, score (mean edge distance, px), shift (m)} or None."""
+    from .pocket_edges import SUPPORTED_POCKETS, measure
+    if seat in SUPPORTED_POCKETS:
+        precise = measure(rgb, joints, xy_guess, flat_yaw, seat)
+        if precise is not None:
+            return precise
     T, f = geom.wrist_camera(joints), geom.focal("wrist")
     grey = cv2.GaussianBlur(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY), (3, 3), 0)
     edges = cv2.Canny(grey, 30, 90)
