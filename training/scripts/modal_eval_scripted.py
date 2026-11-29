@@ -47,7 +47,8 @@ base = (
                  "opencv-contrib-python-headless==4.13.0.92")
 )
 if WEIGHTS:
-    base = (base.pip_install("torch", "torchvision", index_url="https://download.pytorch.org/whl/cpu")
+    base = (base.apt_install("libglib2.0-0")      # ultralytics pulls opencv-python (needs libgthread)
+            .pip_install("torch", "torchvision", index_url="https://download.pytorch.org/whl/cpu")
             .pip_install("ultralytics==8.4.216"))
 image = (
     base
