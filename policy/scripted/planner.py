@@ -699,6 +699,9 @@ def plan_goals(instruction: str, dets: list[dict], fixture_pose=None, goal_image
     for g in goals:
         if g["seat"] == "on_bolt":
             rest = [d for d in dets if d is not g["part"] and math.dist(d["xy"], g["part"]["xy"]) > 0.03]
+            # only where a part can be: the wide look's extra views add blobs by the robot base (0.10, -0.21) that
+            # change between the start and goal pictures (the arm moved) and outranked the bolt in 3 of 8 h18 seeds
+            rest = [d for d in rest if _in_spawn(d["xy"])] or rest
             # the standing bolt: seen from above it is its head and tip (round, 35-60 mm), the goal picture
             # shows a change there (the washer lands on it); clutter is smaller and stays
             def boltness(d):
@@ -1087,6 +1090,13 @@ def _plan_want(w: Want, dets, fixture_pose, ev, used: set, taken: set, fallback:
 
 
 MOVED, STAYS = 0.12, 0.05
+# the engine's legal spawn region (tabletop.py SPAWN_X / SPAWN_Y, as in perception_wide) plus a part's reach
+SPAWN_X, SPAWN_Y, SPAWN_MARGIN = (0.33, 0.95), (-0.56, 0.28), 0.03
+
+
+def _in_spawn(xy) -> bool:
+    return (SPAWN_X[0] - SPAWN_MARGIN <= xy[0] <= SPAWN_X[1] + SPAWN_MARGIN
+            and SPAWN_Y[0] - SPAWN_MARGIN <= xy[1] <= SPAWN_Y[1] + SPAWN_MARGIN)
 
 
 def _by_evidence(cands: list[dict], dets: list[dict], used: set, ev: GoalEvidence) -> list[dict]:
