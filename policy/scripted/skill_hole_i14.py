@@ -30,7 +30,7 @@ except ImportError:  # pragma: no cover
 TABLE_Z = -0.187
 GRASP_Z_M16 = -0.0473      # gripperframe height that grasps a lying M16 (head on a flat, axis 12 mm up)
 CARRY_Z = 0.15
-CLOSE_STEPS, OPEN_STEPS, SETTLE_STEPS = 10, 8, 3
+CLOSE_STEPS, OPEN_STEPS, SETTLE_STEPS = 14, 12, 6
 PAD_HALF = 0.0135          # pad half width along the gripper x (vertical once the gripper is horizontal)
 PAD_CLEAR = 0.006          # pad bottom above the block top at release
 PRE_TIP = 0.02             # bolt tip above the block top before the vertical descent
