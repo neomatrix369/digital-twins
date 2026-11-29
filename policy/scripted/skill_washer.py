@@ -24,7 +24,7 @@ import numpy as np
 from ..safety import inside
 from . import geom, ik, motion, perception_wide, planner
 from .seat_refine import refine_seat
-from .skill_pocket import _queue, _rgb, _to_survey, look_target, part_mask, plan_look, seat_pose, tool_yaw
+from .skill_pocket import _queue, _rgb, _to_survey, look_target, nearest_yaw, part_mask, plan_look, seat_pose, tool_yaw
 
 TABLE_Z = -0.187
 # kit washers: outer diameter, inner diameter, thickness (engine assets/fasteners/manifest.json)
@@ -36,6 +36,8 @@ PAD_CLEAR = 0.0008        # pads this far above the table when grasping a washer
 LOOK_Z = 0.15
 CARRY_Z = 0.15
 RELEASE_GAP = 0.001       # washer bottom this far above the block top when we let go
+RECOVERY_POCKET_OPEN = 0.36
+RECOVERY_POCKET_PAD_DROP = 0.138
 OVER_TIP = 0.008          # washer bottom this far below a standing bolt's tip when we let go
 BOLT_LOOK_DIST = 0.22     # camera -> bolt tip
 SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's intended view)
@@ -167,17 +169,22 @@ def _standing_candidates(goal):
 
 
 # ------------------------------------------------------------------ perception
-def _components(rgb):
+def _components(rgb, recovery=False):
     from .perception import _robot_mask
-    m = part_mask(rgb, _robot_mask())
+    if recovery:
+        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+        m = ((hsv[:, :, 1] < 75) & (hsv[:, :, 2] > 125) & ~_robot_mask()).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    else:
+        m = part_mask(rgb, _robot_mask())
     n, lab, stats, cent = cv2.connectedComponentsWithStats(m, 8)
     return lab, [(k, cent[k]) for k in range(1, n) if stats[k, cv2.CC_STAT_AREA] >= 150]
 
 
-def measure_ring(rgb, joints, xy_guess, sizes=WASHERS):
-    """Centre (base xy) and size of a washer lying flat near xy_guess, from a close-up. None if not found."""
+def measure_ring(rgb, joints, xy_guess, sizes=WASHERS, *, surface_z=TABLE_Z, radius=0.04, recovery=False):
+    """Centre (base xy) and size of a flat washer near xy_guess projected onto its support plane."""
     T, f = geom.wrist_camera(joints), geom.focal("wrist")
-    lab, blobs = _components(rgb)
+    lab, blobs = _components(rgb, recovery)
     rings = []
     for k, _ in blobs:
         blob = (lab == k).astype(np.uint8)
@@ -188,7 +195,7 @@ def measure_ring(rgb, joints, xy_guess, sizes=WASHERS):
             rims = [contours[index].reshape(-1, 2) + .5 for index in (outer, inner)]
             for size in sizes:
                 diameter, bore, thick = WASHERS[size]
-                a, b = [geom.to_plane(T, f, rim, TABLE_Z + thick)[:, :2].astype(np.float32) for rim in rims]
+                a, b = [geom.to_plane(T, f, rim, surface_z + thick)[:, :2].astype(np.float32) for rim in rims]
                 od, id_ = (2 * math.sqrt(cv2.contourArea(c) / math.pi) for c in (a, b))
                 if abs(od - diameter) > .004 or abs(id_ - bore) > .004:
                     continue
@@ -196,8 +203,11 @@ def measure_ring(rgb, joints, xy_guess, sizes=WASHERS):
                 ch = cv2.minAreaRect(b)[0]
                 off = math.dist(c, xy_guess)
                 aspect = max(u, v) / min(u, v)
-                if aspect < 1.2 and math.dist(c, ch) < .003 and off < .04:
-                    rings.append({"xy": [float(x) for x in c], "od": od, "size": size, "off": off})
+                if aspect < 1.2 and math.dist(c, ch) < .003 and off < radius:
+                    ring = {"xy": [float(x) for x in c], "od": od, "size": size, "off": off}
+                    if recovery:
+                        ring["fit"] = abs(od - diameter) + abs(id_ - bore)
+                    rings.append(ring)
     return min(rings, key=lambda m: m["off"], default=None)
 
 
@@ -262,19 +272,25 @@ def grasp_z(size: int) -> float:
     return TABLE_Z + PAD_DROP + max(PAD_CLEAR, thick - 0.003)
 
 
-def plan_pick(q0, xy, size: int, retry: int = 0):
-    yaw = tool_yaw(q0)
-    if size <= 20:
+def plan_pick(q0, xy, size: int, retry: int = 0, *, yaw_offset=0.0, pocket=None):
+    opening = 1.0
+    z = grasp_z(size)
+    yaw = tool_yaw(q0) + yaw_offset
+    if pocket is not None:
+        flat_yaw, floor_z = pocket
+        yaw = nearest_yaw(flat_yaw, yaw)
+        opening = RECOVERY_POCKET_OPEN
+        z = floor_z + RECOVERY_POCKET_PAD_DROP
+    elif size <= 20:
         yaw += SMALL_WASHER_PICK_ANGLES[retry]
     R = ik.rot_topdown(yaw)
-    z = grasp_z(size)
     a = motion.move_to(q0, [xy[0], xy[1], LOOK_Z], R)
     if a is None:
         return None
     b = motion.cart_path(a[-1], [xy[0], xy[1], z], R)
     if b is None:
         return None
-    out = _steps(a, 1.0) + _steps(b, 1.0)
+    out = _steps(a, opening) + _steps(b, opening)
     out += _hold(out, SETTLE) + _hold(out, CLOSE_STEPS, 0.0)
     c = motion.cart_path(out[-1][0], [xy[0], xy[1], z + 0.03], R)
     if c is None:
@@ -341,6 +357,9 @@ class _State:
         self.seat_looks = 0
         self.release = []
         self.carry_grip = None
+        self.recovery_tried = False
+        self.recovery_views = []
+        self.fixture_pick = False
 
 
 def _state(policy) -> _State:
@@ -535,10 +554,11 @@ def _measure_and_pick(policy, obs, joints):
 
 def _check_and_place(policy, obs, joints):
     st = _state(policy)
+    fixture_pick, st.fixture_pick = st.fixture_pick, False
     grip = float(obs["proprio"]["gripper"])
     if not HELD[0] < grip < HELD[1]:
         policy._say(f"washer: grasp missed (gripper {grip:.2f}); attempt {st.attempts}/{MAX_ATTEMPTS}")
-        if st.attempts < MAX_ATTEMPTS and _look_washer(policy) is not False:
+        if not fixture_pick and st.attempts < MAX_ATTEMPTS and _look_washer(policy) is not False:
             return
         _to_survey(policy, "survey" if st.attempts < MAX_ATTEMPTS else "done")
         return
@@ -570,10 +590,72 @@ def _release(policy, obs, joints):
     grip = float(obs["proprio"]["gripper"])
     if not HELD[0] < grip < HELD[1] or grip < st.carry_grip - 0.05:
         policy._say("washer: grip lost during carry; not descending")
+        if (grip < HELD[0] and st.goal is not None and st.size <= 20
+                and st.attempts < MAX_ATTEMPTS and not st.recovery_tried):
+            st.recovery_tried = True
+            start = np.asarray(st.washer["xy"])
+            center = np.asarray(policy.fixture[:2])
+            direction = start - center
+            edge = center + direction * (0.10 / max(0.10, np.linalg.norm(direction)))
+            top = seat_pose(policy.fixture, "bore_m16")[3]
+            floors = tuple(seat_pose(policy.fixture, seat)[4] for seat in ("hex_m24", "hex_m30", "hex_m36"))
+            fixture_view = (edge, (top, *floors), 0.13)
+            table_view = (start, (TABLE_Z,), 0.065)
+            st.recovery_views = [table_view, fixture_view] if st.goal.get("seat") is None else [fixture_view, table_view]
+            if _look_for_drop(policy):
+                return
         _to_survey(policy, "survey" if st.attempts < MAX_ATTEMPTS else "done")
         return
     _queue(policy, st.release)
     policy.skill = _finish
+
+
+def _look_for_drop(policy):
+    st = _state(policy)
+    q0 = policy._last_q()
+    while st.recovery_views:
+        xy, planes, radius = st.recovery_views.pop(0)
+        for turn in (0.0, math.pi / 2, -math.pi / 2):
+            p, R = look_target(xy, tool_yaw(q0) + turn, planes[0], dist=0.27, pixel=(320, 115))
+            path = motion.move_to(q0, p, R)
+            if path and all(inside(q) for q in path):
+                steps = _steps(path, 1.0)
+                _queue(policy, steps + _hold(steps, 18 if planes[0] != TABLE_Z else 6))
+                st.recovery_view = xy, planes, radius
+                policy.skill = _reacquire_drop
+                return True
+    return False
+
+
+def _reacquire_drop(policy, obs, joints):
+    st = _state(policy)
+    xy, planes, radius = st.recovery_view
+    rgb = _rgb(obs)
+    matches = [(m, z) for z in planes if (m := measure_ring(
+        rgb, joints, xy, (st.size,), surface_z=z, radius=radius, recovery=z != TABLE_Z)) is not None]
+    if matches:
+        m, z = min(matches, key=lambda item: (item[0].get("fit", 0.0), item[0]["off"]))
+        pocket = None
+        if z != TABLE_Z:
+            for name in ("hex_m24", "hex_m30", "hex_m36"):
+                x, y, yaw, _, floor = seat_pose(policy.fixture, name)
+                if abs(z - floor) <= 0.004 and math.dist((x, y), m["xy"]) <= 0.007:
+                    pocket = (yaw, floor)
+                    break
+        steps = None if z != TABLE_Z and pocket is None else plan_pick(
+            policy._last_q(), m["xy"], st.size, st.attempts, yaw_offset=math.pi / 2, pocket=pocket)
+        if steps and all(inside(q) for q, _ in steps):
+            policy._say(f"washer: reacquired lost washer at {np.round(m['xy'], 4).tolist()} on plane {z:.3f}")
+            if pocket is None:
+                st.washer["xy"] = m["xy"]
+            st.fixture_pick = pocket is not None
+            _queue(policy, steps)
+            st.attempts += 1
+            policy.skill = _check_and_place
+            return
+    policy._say(f"washer: lost-grip search at {np.round(xy, 4).tolist()} found no safe pick")
+    if not _look_for_drop(policy):
+        _to_survey(policy)
 
 
 def _finish(policy, obs, joints):

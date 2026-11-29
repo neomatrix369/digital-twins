@@ -26,6 +26,22 @@ def test_measure_ring_ignores_nearer_wrong_size_and_solid_parts(monkeypatch):
     assert washer.measure_ring(None, None, (.012, 0), {33}) is None
 
 
+def test_reacquire_projects_ring_on_fixture_height(monkeypatch):
+    rgb = np.tile(np.array([0, 210, 230], dtype=np.uint8), (360, 640, 1))
+    cv2.circle(rgb, (350, 160), 36, (210, 210, 210), -1)
+    cv2.circle(rgb, (350, 160), 20, (0, 210, 230), -1)
+    plane = -0.085
+    camera = np.eye(4)
+    camera[2, 3] = plane + 0.503
+    monkeypatch.setattr(washer.geom, "wrist_camera", lambda _: camera)
+    monkeypatch.setattr(washer.geom, "focal", lambda _: 1000)
+
+    match = washer.measure_ring(rgb, None, (0.02, 0), (20,), surface_z=plane, recovery=True)
+
+    assert match["xy"] == pytest.approx((0.015, 0.010), abs=0.001)
+    assert washer.measure_ring(rgb, None, (0.02, 0), (20,), recovery=True) is None
+
+
 def test_restack_rejects_undersized_ring_and_thin_blob():
     bolt = {"xy": (.70, -.5), "length": .067, "width": .015, "hole": 0}
     cut = {"xy": (.82, -.01), "length": .029, "width": .005, "hole": 0, "cut": True}
@@ -117,6 +133,39 @@ def test_release_does_not_descend_if_grip_is_lost_during_carry(monkeypatch, grip
 
     assert not policy.queue
     assert survey == [(policy, "survey")]
+
+
+@pytest.mark.parametrize("lost", [False, True])
+def test_search_starts_only_after_confirmed_grip_loss(monkeypatch, lost):
+    policy = SimpleNamespace(episode="episode", fixture=(0.5, 0, 0), _say=lambda _: None, queue=[])
+    st = washer._state(policy)
+    st.goal, st.washer, st.size, st.attempts = {"seat": "bore_m16"}, {"xy": (0.5, -0.3)}, 20, 1
+    st.release, st.carry_grip = [(np.zeros(6), 0.0)], 0.27
+    searched = []
+    monkeypatch.setattr(washer, "_look_for_drop", lambda p: searched.append(p) or True)
+
+    washer._release(policy, {"proprio": {"gripper": 0.07 if lost else 0.27}}, None)
+
+    assert searched == ([policy] if lost else [])
+    assert bool(policy.queue) is not lost
+    assert st.recovery_tried is lost
+    if lost:
+        assert st.recovery_views[0][1][0] == -0.072
+    else:
+        assert policy.skill is washer._finish
+
+
+def test_failed_fixture_pick_does_not_retry_at_table_height(monkeypatch):
+    policy = SimpleNamespace(episode="episode", _say=lambda _: None)
+    st = washer._state(policy)
+    st.fixture_pick, st.attempts = True, 2
+    monkeypatch.setattr(washer, "_look_washer", lambda _: pytest.fail("table-height retry"))
+    surveyed = []
+    monkeypatch.setattr(washer, "_to_survey", lambda p, phase: surveyed.append((p, phase)))
+
+    washer._check_and_place(policy, {"proprio": {"gripper": 0.07}}, None)
+
+    assert surveyed == [(policy, "survey")]
 
 
 @pytest.mark.parametrize("size, on_bolt, straight", [(20, True, True), (20, False, False), (33, True, False)])
