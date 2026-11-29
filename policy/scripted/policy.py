@@ -299,11 +299,10 @@ class ScriptedTray(Policy):
                 self.vlm_plan = list(chosen) if src == "vlm" else False
                 self._say(f"vlm hook: using the {src} plan: {planner.describe(chosen)}")
             if self.vlm_plan:
-                remaining = vlm_planner.rematch(self.vlm_plan[self.placed:], planner._clean(dets, self.fixture))
-                checked = self._check_vlm_goals(text, remaining, goals)
-                if checked is not None:
-                    return checked
-                self.vlm_plan = False
+                # As in run #179 (54.42): a chosen Qwen plan is followed. main's _check_vlm_goals here required a
+                # size-qualified Qwen goal to match a rule-planner goal, so it discarded Qwen exactly when the rule
+                # plan was empty or wrong (Qwen's only job); run #193 with it: hidden task 1 39.19 -> 6.37.
+                return vlm_planner.rematch(self.vlm_plan[self.placed:], planner._clean(dets, self.fixture))
         except Exception as exc:  # never break the episode
             self._say(f"vlm hook error: {exc!r}"); self.vlm_plan = False
         return goals
