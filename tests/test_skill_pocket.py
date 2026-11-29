@@ -1,10 +1,72 @@
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import numpy as np
 import pytest
+from PIL import Image
 
 from policy.scripted import perception, skill_pocket
+
+
+POCKET_IMAGES = Path(__file__).with_name("pocket_images")
+SCENES = json.loads((POCKET_IMAGES / "scenes.json").read_text())
+
+
+def load_frame(name):
+    with Image.open(POCKET_IMAGES / f"{name}.jpg") as image:
+        return np.asarray(image.convert("RGB"))
+
+
+def test_shadow_split_nut_is_picked_at_its_measured_centre(monkeypatch):
+    scene = SCENES["shadowed"]
+    policy = SimpleNamespace(episode="episode", _last_q=lambda: scene["joints"], _say=Mock(), queue=[])
+    st = skill_pocket._state(policy)
+    st.goal_seat = st.seat = "hex_m36"
+    st.matching_size_select = None
+    st.target = {**scene["survey"], "survey": scene["survey"], "standing": False}
+    monkeypatch.setattr(perception, "view_settled", lambda *_: True)
+    monkeypatch.setattr(skill_pocket, "_rgb", lambda _: load_frame("shadowed_m36"))
+    # Check the coordinates passed to the real pick planner, without moving the arm.
+    pick = Mock(return_value=([], None))
+    monkeypatch.setattr(skill_pocket, "plan_pick", pick)
+
+    skill_pocket._look_and_pick(policy, None, scene["joints"])
+
+    pick.assert_called_once()
+    grasp = pick.call_args.args[1]
+    assert grasp["kind"] == "nut_m36"
+    assert np.linalg.norm(np.asarray(grasp["xy"]) - scene["xy"]) < 0.001
+
+
+@pytest.mark.parametrize("seat", ["hex_m24", "hex_m30", "hex_m36"])
+def test_closeup_finds_rendered_pocket_centre(seat):
+    scene = SCENES[seat]
+    x, y, yaw, *_ = skill_pocket.seat_pose(scene["fixture"], seat)
+    fit = skill_pocket.measure_pocket(load_frame(seat), scene["joints"], (x, y), yaw, seat)
+
+    assert fit is not None and "model" in fit and fit["score"] < skill_pocket.POCKET_MAX_COST
+    assert np.linalg.norm(np.asarray(fit["xy"]) - scene["xy"]) < 0.0008
+
+
+@pytest.mark.parametrize("kind, seat", [("nut_m24", "hex_m24"), ("nut_m36", "hex_m36")])
+def test_small_pocket_correction_requires_depth_aware_fit(monkeypatch, kind, seat):
+    policy = SimpleNamespace(episode="episode", fixture=(0.6, 0.0, 0.0), placed=1, _say=Mock())
+    st = skill_pocket._state(policy)
+    st.seat, st.target = seat, {"kind": kind}
+    monkeypatch.setattr(perception, "view_settled", lambda *_: True)
+    monkeypatch.setattr(skill_pocket, "_rgb", lambda _: None)
+    fit = dict(xy=[0.6, -0.1], shift=0.0005, score=1.0)
+    insert = Mock()
+    monkeypatch.setattr(skill_pocket, "measure_pocket", lambda *_: fit)
+    monkeypatch.setattr(skill_pocket, "_insert", insert)
+
+    skill_pocket._look_pocket_and_insert(policy, None, None)
+    fit["model"] = "visible mouth/throat/floor"
+    skill_pocket._look_pocket_and_insert(policy, None, None)
+
+    assert [call.args[-1] for call in insert.call_args_list] == [None, fit["xy"]]
 
 
 @pytest.mark.parametrize("fit_xy, kind, hole, use_fit", [
@@ -24,7 +86,7 @@ def test_partial_closeup_fit_needs_survey_agreement(monkeypatch, fit_xy, kind, h
     monkeypatch.setattr(perception, "view_settled", lambda *_: True)
     monkeypatch.setattr(perception, "_robot_mask", lambda: None)
     monkeypatch.setattr(skill_pocket, "_rgb", lambda _: None)
-    monkeypatch.setattr(skill_pocket, "measure_nut", lambda *_: fit)
+    monkeypatch.setattr(skill_pocket, "measure_nut", lambda *_, **__: fit)
     monkeypatch.setattr(skill_pocket, "measure_standing", lambda *_: None)
     pick = Mock(return_value=([], None))
     monkeypatch.setattr(skill_pocket, "plan_pick", pick)

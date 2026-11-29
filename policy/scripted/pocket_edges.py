@@ -1,4 +1,4 @@
-"""Fit visible pocket edges at their actual mouth, throat and floor heights."""
+"""Fit the visible mouth, throat and floor edges of M24, M30 and M36 pockets."""
 from __future__ import annotations
 
 import math
@@ -7,6 +7,8 @@ import numpy as np
 from scipy.optimize import minimize
 
 from . import geom
+
+SUPPORTED_POCKETS = frozenset(("hex_m24", "hex_m30", "hex_m36"))
 
 
 def measure(rgb, joints, xy_guess, flat_yaw, seat_name):
