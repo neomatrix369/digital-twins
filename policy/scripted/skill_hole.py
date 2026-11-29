@@ -552,6 +552,8 @@ def _axis_diff(a: float, b: float) -> float:
     return min(d, math.pi - d)
 
 
+BORE_LOOK_DIST, BORE_PIXEL = 0.20, (320, 100)   # seat_refine's intended view
+MAX_BORE_FIX = 0.008       # m: a measured bore centre further than this from the fixture fit is not trusted
 LYING_GAP = 0.09           # look-first only this far from the fixture (nearer may lean)
 NEAR_FIXTURE = 0.075    # a detected bolt centre this close to the fixture footprint leans on it (on its head)
 MAX_LAYDOWNS = 2
@@ -815,6 +817,47 @@ class HoleRun:
         if self._tries() >= MAX_TRIES:
             self.say("out of tries"); self.p.phase = "done"; self.p.skill = None; return True
         self.p.phase = "skill"; self.p.skill = self
+        if self._begin_bore_look(joints):
+            return True
+        return self._start_bolt(joints)
+
+    def _begin_bore_look(self, joints) -> bool:
+        """Look at the bore from close by before the pick: its measured centre (about 1 mm) replaces the fixture fit's
+        (about 4 mm), which otherwise decides where the bolt ends up. Once per bore and episode."""
+        from .skill_pocket import look_target
+        known = getattr(self.p, "_bore_seen", None)
+        if known is None or known[0] != self.p.episode:
+            known = self.p._bore_seen = (self.p.episode, {})
+        if self.stand_in_tray or self.through_washer or self.washer_bore_xy is not None \
+                or self.seat not in BOLTS or self.seat in known[1]:
+            return False
+        known[1][self.seat] = None
+        pos, R = look_target(bore_xy(self.p.fixture, self.seat), _tool_yaw(self.p._last_q()), BLOCK_TOP_Z,
+                             dist=BORE_LOOK_DIST, pixel=BORE_PIXEL)
+        path = motion.move_to(self.p._last_q(), pos, R)
+        if not path or not all(_safe(q) for q in path):
+            return False
+        self.push([(q, 1.0) for q in path]); self.p._hold(4, 1.0)
+        self.look_q, self.survey_joints, self.bore_waits = path[-1], np.asarray(joints, float).copy(), 0
+        self.state = "borelook"
+        return True
+
+    def _borelook(self, obs, joints, grip):
+        from . import perception
+        from .seat_refine import refine_seat
+        if not perception.view_settled(joints, self.look_q, True) and self.bore_waits < 3:
+            self.bore_waits += 1
+            self.p._hold(2); return
+        prior = bore_xy(self.p.fixture, self.seat)
+        m = refine_seat(_rgb(obs), joints, self.seat, tuple(self.p.fixture))
+        ok = m is not None and math.dist(m[:2], prior) < MAX_BORE_FIX
+        self.say(f"{self.seat} close-up: {'not measured' if m is None else f'{math.dist(m[:2], prior) * 1000:.1f} mm off the fit'}"
+                 f"{'' if ok else '; using the fit'}")
+        if ok:
+            self.p._bore_seen[1][self.seat] = (float(m[0]), float(m[1]))
+        self._start_bolt(self.survey_joints)
+
+    def _start_bolt(self, joints) -> bool:
         laid = self._laid()
         if laid < MAX_LAYDOWNS and not self.stand_in_tray and not self.reacquire and self._maybe_lying():
             self._begin_look()
@@ -1244,6 +1287,10 @@ class HoleRun:
         info["seat"] = seat
         if self.washer_bore_xy is not None:
             info["washer_bore_xy"] = self.washer_bore_xy
+        else:
+            seen = getattr(self.p, "_bore_seen", None)
+            if seen is not None and seen[0] == self.p.episode and seen[1].get(seat) is not None:
+                info["washer_bore_xy"] = seen[1][seat]
         insert_step = INSERT_STEP / 2 if self.variant == 2 else INSERT_STEP
         ins = plan_insert(self.p._last_q(), info, self.p.fixture, insert_step=insert_step)
         if ins is None and "washer_bore_xy" in info:
