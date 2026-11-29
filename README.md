@@ -2,7 +2,7 @@
 
 Our team's entry for **Reality Check** (AI Engine robotics hackathon, London, 28–29 Nov 2026): a policy that drives a
 UR12e + Robotiq 2F-140 arm in the organisers' MuJoCo sim from 3 cameras + an instruction, then the real arm if we make
-the top 3. **Submissions close Sun 29 Nov 12:30.**
+the top 3. **Submissions close Sun 29 Nov 13:00.**
 
 **Where we are, the plan and who's doing what: [`STATUS.md`](STATUS.md).**
 
@@ -26,6 +26,24 @@ The organisers' zip of it may be newer.
 | `STATUS.md` | Where we are, the plan, who's doing what |
 | `docs/` | The team briefing (also written to be handed to coding agents such as Devin) |
 
+## Run it
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/). The policy runs on CPU with the rule-based planner; Qwen3-VL-8B
+is used only if its weights and an NVIDIA GPU are available.
+
+```sh
+git clone https://github.com/neomatrix369/digital-twins && cd digital-twins
+git clone https://github.com/lucasucal/reality-check-contestants ../contestant-pack     # the organisers' simulator
+
+# run two public episodes in the simulator (macOS: MUJOCO_GL=cgl, Linux: MUJOCO_GL=egl)
+MUJOCO_GL=cgl uv run --no-project --python 3.12 --with numpy --with pillow --with scipy --with opencv-python-headless \
+  --with mujoco==4.0.1 python training/scripts/scripted_eval.py --tasks public --seeds 0 --engine-dir ../contestant-pack/engine --out /tmp/rc-run
+```
+
+Add `--tasks suite --seeds 0-7` for our practice tasks. The model weights are at
+[digital-twins-rc/scripted](https://huggingface.co/digital-twins-rc/scripted), revision `bf7484353490a134b9880838c606f4a98070e3ea`
+(`hf download digital-twins-rc/scripted --revision bf7484353490a134b9880838c606f4a98070e3ea --local-dir weights`, then set
+`RC_WEIGHTS_DIR=$PWD/weights`). The evaluation runtime reads the entry point from `manifest.json`.
+
 ## Status
 See [`STATUS.md`](STATUS.md): results so far, what's training, the plan, and what Devin is doing.
 
@@ -41,8 +59,7 @@ modal run --detach modal_train.py::train --dataset digital-twins-rc/rc-real-002-
 
 ## Submitting
 The submission repo must be **public**, Python only, with `manifest.json` at the root (see `docs/02-policy-contract.md`).
-This repo is private, so either make it public at submit time, or push the submitted commit to a fresh public repo:
-`git push <public-remote> HEAD:main`. The weights go in a **public, ungated** Hugging Face model repo, never in git.
+The weights go in a **public, ungated** Hugging Face model repo, never in git.
 
 1. Pin the policy commit and the full HF commit SHA, not `main` or a timestamp alone.
    See [publishing weights](docs/04-work-packages.md#e-packaging-the-weights-for-weights) for tags and provenance.
