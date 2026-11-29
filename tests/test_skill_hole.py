@@ -1,5 +1,8 @@
 from unittest.mock import Mock, patch
 
+import pytest
+
+from policy.scripted import skill_hole, skill_hole_i14
 from policy.scripted.skill_hole import HoleRun
 
 
@@ -150,10 +153,11 @@ def test_carry_clears_fixture_rejects_low_tip_in_footprint():
         assert _carry_clears_fixture([np.zeros(6)], fixture, d=0.12, below=0.11, sigma=1.0) is True
 
 
-def test_lay_down_moves_the_tilted_pads_clear_of_the_fixture():
+@pytest.mark.parametrize("hole", [skill_hole, skill_hole_i14])
+def test_lay_down_moves_the_tilted_pads_clear_of_the_fixture(hole):
     import math
 
-    from policy.scripted import perception, skill_hole as hole
+    from policy.scripted import perception
 
     fixture = (0.598, 0.043, math.radians(-75))
     stationary = [(0.628, -0.314), (0.473, -0.429), (0.771, -0.178)]
