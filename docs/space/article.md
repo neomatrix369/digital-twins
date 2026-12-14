@@ -18,6 +18,14 @@ At first we could submit once an hour. The organisers halved that interval for t
 
 We brought back the earlier skill for standing a bolt on its head and kept the other fixes. On #353 that task returned to about 86 and our total reached 79.11. The score pattern guided our choice. The organisers kept the actual task private.
 
+### How the hidden scores came together
+
+At #310, the best scores across the four hidden tasks were spread over three runs. H1 set its early high at #179, H3 and H4 at #193, and H2 at #310. H4 held at 75.62 through #275. At #310, H2 gained 82.97 points while H3 and H4 lost 18.96 and 15.93.
+
+<!-- trends -->
+
+By #407, we matched or beat every earlier high except H3. It finished at **79.66**, just **0.72** below #193. Even recovering that difference would add only about **0.14** to the weighted total. H1 had more room to improve.
+
 ### What did the arm have to do?
 
 **Public tasks · confirmed in the simulator**
@@ -39,6 +47,10 @@ The organisers released scores without instructions or camera views. We compared
 Each public task has four attempts. A pass means the robot held the required placement. The symbols show how many attempts passed, so 2/4 means halfway to a clean sweep. Precision measures the weakest required placement on a successful attempt. A fast, precise attempt can earn over 100 points. A miss can still earn partial credit.
 
 The four hidden tasks carry 75% of the total. We can compare their points between runs, but only the organisers saw the individual attempts. The [16-run record](evidence/runs.csv) combines the team presentation and judging dashboard notes. The chart on slide 6 shows 14 runs. The team’s judging records also include #137 (13.72) and #394 (77.02).
+
+### What changed from run to run?
+
+The change column compares each total with the previous recorded run. The last column shows the task with the largest swing in raw points.
 
 | Run | Points | Change |
 | --- | --- | --- |
@@ -74,6 +86,15 @@ At [AI Engine’s Reality Check](https://www.aiengine.build/reality-check-hack) 
 We fine-tuned SmolVLA on the organisers’ demonstrations and our own simulated examples. When we reviewed the real demonstrations by hand, we found eight failed attempts labelled as successes and removed them. In early tests, the gripper still came no closer than 22 cm to its target. The model struggled when parts moved away from familiar positions. Run #103 scored **6.88 points**.
 
 For the scripted policy, we measured the scene afresh on every run. We used our MuJoCo digital twin to vary the parts, poses, wording and decoys during development. The submitted controller could run without the twin. [Submission notes](#notes) · [Judged policy](https://github.com/neomatrix369/digital-twins/tree/c7a37315917e44b3728a2e7d713f9802dee35a99)
+
+### Who chose the next move?
+
+| Decision | SmolVLA | Final scripted policy |
+| --- | --- | --- |
+| Interpret the request | The model processed language and camera images together. | Rules compared the instruction with goal images. Qwen could propose a second plan. |
+| Move the arm | The model predicted actions from demonstrations. | We measured the parts and used inverse kinematics to guide the gripper. |
+| Recover a missed grasp | We had to work out where the predicted motion went wrong. | We could inspect the grasp, measure again and retry a specific step. |
+| Improve the next run | We cleaned demonstrations and trained another checkpoint. | We changed one skill and replayed difficult poses and decoys. |
 
 ## From cameras to commands
 
