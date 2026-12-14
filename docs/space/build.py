@@ -126,8 +126,8 @@ for anchor, section in zip(ids, sections):
     if anchor == 'method':
         body = body.replace('</h2>', '</h2><figure><img src="arm.jpg" alt="Robot gripper above the blue fixture and a loose bolt"><figcaption>MuJoCo · left camera · h01 / seed 0</figcaption></figure>')
     if anchor == 'scores':
-        start, table = body.split('<table>')
-        body = start + disclosure('Selected runs from the team presentation · slide 8', '<table>' + table)
+        for run in panel.event_runs():
+            assert f"<td>#{run['run']}</td>\n<td>{run['overall']}</td>" in body
     if anchor == 'compare':
         start, history = body.split('<h3>Other approaches</h3>')
         history, later = history.split('<h3>When the gain disappeared</h3>')

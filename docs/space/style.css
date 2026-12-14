@@ -148,3 +148,10 @@ figure{margin:1.6rem 0}
  header h1{font-size:11vw}
  .labhead{font-size:1rem}
 }
+#history{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:12px}
+#history button{padding:.32rem 0;font:600 .75rem/1.45 Jet,monospace;letter-spacing:0}
+#history span{display:block;font-size:.68rem;font-weight:400}
+#history button[aria-pressed=true]{background:var(--hot);border-color:var(--hot)}
+@media(max-width:1090px) and (min-width:821px),(max-width:550px){
+ #history{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

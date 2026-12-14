@@ -2,6 +2,7 @@
   const data = JSON.parse(document.getElementById('experiments').textContent);
   const get = id => document.getElementById(id);
   const run = get('run');
+  const historyGrid = get('history');
   const switches = document.querySelectorAll('[data-group]');
   const positions = { event: data.event.length - 1, plans: 16, motion: 1 };
   let group = 'event';
@@ -54,6 +55,10 @@
   function render() {
     const rows = data[group];
     positions[group] = run.selectedIndex;
+    historyGrid.hidden = group !== 'event';
+    Array.from(historyGrid.children).forEach((button, index) => {
+      button.setAttribute('aria-pressed', index === positions.event);
+    });
     const view = {event:eventView, plans:planView, motion:motionView}[group](rows[run.selectedIndex]);
     const focused = document.activeElement;
     get('prev').disabled = run.selectedIndex === 0;
@@ -61,7 +66,7 @@
     if ((focused === get('prev') || focused === get('next')) && focused.disabled) {
       run.focus();
     }
-    get('unit').textContent = rows.length + (group === 'plans' ? ' variants' : ' runs');
+    get('unit').textContent = rows.length + (group === 'plans' ? ' variants' : group === 'motion' ? ' motion checks' : ' judged runs');
     for (const key of ['number','rate','caption','key']) get(key).textContent = view[key];
     get('guide').href = '#' + view.anchor;
     get('guide').textContent = group === 'event' ? 'Scoring and sources ↓' : 'Read the results ↓';
@@ -120,6 +125,21 @@
     run.selectedIndex = positions[group];
     render();
   }
+
+  data.event.forEach((record, index) => {
+    const button = document.createElement('button');
+    const id = document.createElement('span');
+    id.textContent = '#' + record.run;
+    button.append(id, record.overall);
+    button.title = record.change;
+    button.setAttribute('aria-label', 'Run ' + record.run + ', ' + record.overall + ' points, ' + record.change);
+    button.addEventListener('click', () => {
+      run.selectedIndex = index;
+      get('breakdown').open = true;
+      render();
+    });
+    historyGrid.append(button);
+  });
 
   switches.forEach(button => button.addEventListener('click', () => choose(button.dataset.group)));
   run.addEventListener('change', render);

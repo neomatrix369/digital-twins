@@ -29,7 +29,9 @@ The four hidden tasks carry 75% of the total. We can compare their points betwee
 | #40 | 0.00 | SmolVLA pipeline test |
 | #103 | 6.88 | Real and simulated demonstrations |
 | #124 | 13.00 | Wrist survey and scripted grasps |
+| #137 | 13.72 | First partial fixture credit |
 | #142 | 26.82 | Holes, pockets and goal images |
+| #158 | 26.79 | Nut height limited precision |
 | #179 | 54.42 | Wider survey and optional Qwen planner |
 | #193 | 51.84 | Decoy checks and washer handling |
 | #215 | 48.23 | Changes moved onto a newer base |
@@ -38,6 +40,7 @@ The four hidden tasks carry 75% of the total. We can compare their points betwee
 | #336 | 67.68 | Grasp recovery |
 | #353 | 79.11 | Restored standing-bolt skill |
 | #368 | 79.19 | Close-up hole measurement |
+| #394 | ≈77.02 | Third fixture attempt missed |
 | #407 | 79.40 | Recheck unplaced parts and nudge bolts off the rim |
 
 [Run #407 source](https://github.com/neomatrix369/digital-twins/commit/c7a37315917e44b3728a2e7d713f9802dee35a99) · [Evidence notes](#notes)
