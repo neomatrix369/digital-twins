@@ -64,6 +64,18 @@ blocks['flow'] = '<div class="flow">' + ''.join(
         ('Move →', 'Pick, carry and release the part.'),
         ('Review ↺', 'Check the grasp and placement. Retry if needed.')
     ]) + '</div>'
+profiles = {
+    'Emilija': {'LinkedIn': 'https://www.linkedin.com/in/emilija-tashevska',
+                'GitHub': 'https://github.com/emilija-tashevska',
+                'Hugging Face': 'https://huggingface.co/emilytashevska'},
+    'Mani': {'LinkedIn': 'https://www.linkedin.com/in/mani-sarkar/',
+             'GitHub': 'https://github.com/neomatrix369',
+             'Hugging Face': 'https://huggingface.co/neomatrix369',
+             'X': 'https://x.com/theNeomatrix369'},
+    'Salvina': {'LinkedIn': 'https://www.linkedin.com/in/salvina-z-1b111b210',
+                'GitHub': 'https://github.com/SalZa2004',
+                'Hugging Face': 'https://huggingface.co/SalZa2004'},
+}
 blocks['team'] = '<div class="people">'
 for name, role in [('Emilija', 'Integration, submissions, holes, pockets and Qwen'),
                    ('Lily', 'Demo cleaning and simulated datasets'),
@@ -71,7 +83,13 @@ for name, role in [('Emilija', 'Integration, submissions, holes, pockets and Qwe
                    ('Salvina', 'Cameras, inverse kinematics and Modal evaluations')]:
     portrait = ('<div class="initial" aria-hidden="true">L</div>' if name == 'Lily'
                 else f'<img src="{name.lower()}.jpg" alt="Portrait of {name}">')
-    blocks['team'] += f'<figure>{portrait}<figcaption><b>{name}</b>{role}</figcaption></figure>'
+    socials = ''.join(
+        f'<a href="{url}" aria-label="{name} on {site}">{site}</a>'
+        for site, url in profiles.get(name, {}).items()
+    )
+    if socials:
+        socials = f'<span class="socials">{socials}</span>'
+    blocks['team'] += f'<figure>{portrait}<figcaption><b>{name}</b>{socials}{role}</figcaption></figure>'
 blocks['team'] += '</div>'
 blocks['cost'] = disclosure('Modal runtime and cost breakdown', html("""
 Model loading took 12 seconds for 8B and 47 seconds for 32B. Each model answered once per scene using greedy decoding, capped at 160 new tokens. Hardware differed.

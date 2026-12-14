@@ -11,7 +11,15 @@
   function eventView(record) {
     const wins = [Number(record.tray_wins), Number(record.fixture_wins)];
     const labels = ['Tray', 'Fixture', 'H1', 'H2', 'H3', 'H4'];
-    const names = ['Bolt to tray', 'Bolt and nut to fixture', 'Hidden 1', 'Hidden 2', 'Hidden 3', 'Hidden 4'];
+    const names = ['Bolt or washer to tray', 'Bolt and nut to fixture', 'Hidden 1', 'Hidden 2', 'Hidden 3', 'Hidden 4'];
+    const tasks = [
+      'Put the requested bolt or washer in the tray.',
+      'Seat the smaller bolt in the M16 hole and the nut in the M30 pocket.',
+      'Guess · Centre a washer over a hole.',
+      'Guess · Stand a bolt on its head in the tray.',
+      'Weak guess · Select a bolt and insert it into its matching hole.',
+      'Weak guess · Place a washer over an upright bolt.'
+    ];
     const precision = [record.tray_precision, record.fixture_precision];
     const tiles = record.scores.map((score, i) => {
       const delta = record.delta?.[i];
@@ -21,7 +29,7 @@
       const note = i < 2 ? (wins[i] ? 'Precision · ' + precision[i] : 'No completed attempt to measure.') :
         'Only the four-attempt mean was released. Completion and precision are unknown.';
       return {label: labels[i], value: score.toFixed(2), count: wins[i], size: 4,
-        attempts: record.attempts[i], title: names[i] + ' · ' + result, body: score.toFixed(2) + ' pts · ' + change + '. ' + note};
+        attempts: record.attempts[i], title: names[i] + ' · ' + result, body: tasks[i] + ' ' + score.toFixed(2) + ' pts · ' + change + '. ' + note};
     });
     return {number: record.overall, rate: (wins[0]+wins[1]) + '/8 public passes · ' + (wins[0]+wins[1])*12.5 + '%',
       caption: 'Weighted points · higher is better', tiles,
@@ -69,7 +77,7 @@
     get('unit').textContent = rows.length + (group === 'plans' ? ' variants' : group === 'motion' ? ' motion checks' : ' judged runs');
     for (const key of ['number','rate','caption','key']) get(key).textContent = view[key];
     get('guide').href = '#' + view.anchor;
-    get('guide').textContent = group === 'event' ? 'Scoring and sources ↓' : 'Read the results ↓';
+    get('guide').textContent = group === 'event' ? 'Tasks, guesses and scoring ↓' : 'Read the results ↓';
     const grid = get('tiles');
     grid.replaceChildren();
     grid.dataset.type = group;

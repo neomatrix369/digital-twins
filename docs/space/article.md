@@ -18,6 +18,22 @@ At first we could submit once an hour. The organisers halved that interval for t
 
 We brought back the earlier skill for standing a bolt on its head and kept the other fixes. On #353 that task returned to about 86 and our total reached 79.11. The score pattern guided our choice. The organisers kept the actual task private.
 
+### What did the arm have to do?
+
+**Public tasks · confirmed in the simulator**
+
+- **Tray** — Place the requested part in the tray. The [task definition](https://github.com/neomatrix369/digital-twins/blob/6956e62/twin/rc_engine/assets/tasks/bolt_to_tray.json) calls it `bolt_to_tray`, but some seeds ask for the washer.
+- **Fixture** — Put the smaller bolt in the M16 hole and seat the nut in the M30 hex pocket, in either order. Keep the larger bolt out of every hole. [Fixture rules](https://github.com/neomatrix369/digital-twins/blob/6956e62/twin/rc_engine/assets/tasks/bolt_and_nut_to_fixture.json)
+
+**Hidden tasks · our guesses**
+
+The organisers released scores without instructions or camera views. We compared changes between submissions with [practice tasks we built](https://github.com/neomatrix369/digital-twins/tree/6956e62/eval/hidden_suite). Different tasks can produce similar scores.
+
+- **H1 · Centre a washer over a hole.** Our local washer test averaged 57.14 on seeds 3, 4, 5 and 7. H1 scored 57.28 on #407. This guess rests on a close score match across four selected attempts.
+- **H2 · Stand a bolt upright on its head in the tray.** Our strongest guess. After we restored that skill between #336 and #353, H2 rose from 24.86 to 85.79. All five other task scores stayed the same.
+- **H3 · Choose the right bolt and insert it into a matching hole.** A weak guess from our insertion experiments. H3 stayed at 79.66 even after the close-up camera change on #368.
+- **H4 · Place a washer over an upright bolt.** A weak guess from a local practice task. That test included a complete miss, which makes it a poor match for the high average of 77.85 on #407.
+
 ### Reading the run comparison
 
 Each public task has four attempts. A pass means the robot held the required placement. The symbols show how many attempts passed, so 2/4 means halfway to a clean sweep. Precision measures the weakest required placement on a successful attempt. A fast, precise attempt can earn over 100 points. A miss can still earn partial credit.

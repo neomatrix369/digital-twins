@@ -155,3 +155,5 @@ figure{margin:1.6rem 0}
 @media(max-width:1090px) and (min-width:821px),(max-width:550px){
  #history{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+.socials{display:flex;flex-wrap:wrap;gap:.25rem .8rem;margin:.45rem 0 .8rem;text-transform:none;font-size:.84rem}
+.socials a{line-height:1.9}
