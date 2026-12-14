@@ -191,7 +191,7 @@ The team presentation, *Digital Twins · Reality Check*, supplies the portraits,
 
 ## Built at Reality Check
 
-Digital Twins · London · 28–29 November 2026. Article by [Mani Sarkar](https://github.com/neomatrix369) with Devin. Our team used Claude, Codex and Devin for implementation and experiments. [Team notes](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md) · [Apache 2.0 code](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/LICENSE)
+Digital Twins · London · 28–29 November 2026. Article by **Team Digital Twin** — Emilija Tashevska, Lily, Mani Sarkar and Salvina Zahir. Our team used Claude, Codex and Devin for implementation and experiments. [Team notes](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md) · [Apache 2.0 code](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/LICENSE)
 
 Thanks to [AI Engine](https://www.aiengine.build/) for organising the hack and inspiring this page’s design. We used MuJoCo for simulation, [Modal](https://modal.com/) for compute and [Hugging Face](https://huggingface.co/digital-twins-rc) for distribution. The team’s [simulation demonstrations](https://huggingface.co/datasets/digital-twins-rc/rc-sim-101-wide) supported separate learning experiments. The comparison above uses generated scenes and stored replies.
 
