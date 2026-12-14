@@ -215,7 +215,7 @@ Our hackathon submission, *Digital Twin for scripted UR12e assembly*, records th
 
 ## Built at Reality Check
 
-Digital Twins · London · 28–29 November 2026. Article by **Team Digital Twin** — Emilija Tashevska, Lily, Mani Sarkar and Salvina Zahir. [Team notes](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md) · [Apache 2.0 code](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/LICENSE)
+Digital Twins · London · 28–29 November 2026. Article by **Team Digital Twin** — [Emilija Tashevska](https://www.linkedin.com/in/emilija-tashevska), Lily, [Mani Sarkar](https://www.linkedin.com/in/mani-sarkar/) and [Salvina Zahir](https://www.linkedin.com/in/salvina-z-1b111b210). [Team notes](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md) · [Apache 2.0 code](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/LICENSE)
 
 Thanks to [AI Engine](https://www.aiengine.build/) for organising the hack and inspiring this page’s design. We built the simulation with MuJoCo 4.0.1 and used Python, NumPy and OpenCV to measure the scene. We used PyTorch, Transformers and LeRobot for the model experiments and published the [scripted policy weights on Hugging Face](https://huggingface.co/digital-twins-rc/scripted). The team’s [simulation demonstrations](https://huggingface.co/datasets/digital-twins-rc/rc-sim-101-wide) supported separate learning experiments. The comparison above uses generated scenes and stored replies.
 
