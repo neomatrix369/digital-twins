@@ -63,7 +63,7 @@ The four hidden tasks carry 75% of the total. We can compare their points betwee
 
 ## One word, two jobs
 
-At [AI Engine’s Reality Check](https://www.aiengine.build/reality-check-hack) in London, our team had a weekend to teach a simulated UR12e arm to sort bolts, nuts and washers. The robot saw three camera views, the desired scene and an instruction. A person at a workbench can tell whether “tray” names a destination or helps identify a part. Our first scripts struggled with that distinction.
+At [AI Engine’s Reality Check](https://www.aiengine.build/reality-check-hack) ([Luma listing](https://luma.com/aiengine-r88j?tk=zm90O5)) in London, our team had a weekend to teach a simulated UR12e arm to sort bolts, nuts and washers. The robot saw three camera views, the desired scene and an instruction. A person at a workbench can tell whether “tray” names a destination or helps identify a part. Our first scripts struggled with that distinction.
 
 “Insert the bolt nearer the tray into the hole …” is a case in point. A keyword check could send the bolt straight to the tray. Earlier still, our entry would hold still on fixture instructions that lacked the word altogether. Run #124 completed all four public tray attempts and scored zero on the fixture. [Run review](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/docs/run124-review.md)
 
@@ -195,4 +195,4 @@ Digital Twins · London · 28–29 November 2026. Article by [Mani Sarkar](https
 
 Thanks to [AI Engine](https://www.aiengine.build/) for organising the hack and inspiring this page’s design. We used MuJoCo for simulation, [Modal](https://modal.com/) for compute and [Hugging Face](https://huggingface.co/digital-twins-rc) for distribution. The team’s [simulation demonstrations](https://huggingface.co/datasets/digital-twins-rc/rc-sim-101-wide) supported separate learning experiments. The comparison above uses generated scenes and stored replies.
 
-[AI Engine on X](https://x.com/aiengine_hack) · [LinkedIn](https://www.linkedin.com/company/ai-engine-hackathon/) · [Event](https://www.aiengine.build/reality-check-hack) · [Article source](https://huggingface.co/spaces/digital-twins-rc/reality-check/tree/main) · [Back to top](#top)
+[AI Engine on X](https://x.com/aiengine_hack) · [LinkedIn](https://www.linkedin.com/company/ai-engine-hackathon/) · [Event](https://www.aiengine.build/reality-check-hack) · [Event on Luma](https://luma.com/aiengine-r88j?tk=zm90O5) · [Article source](https://huggingface.co/spaces/digital-twins-rc/reality-check/tree/main) · [Back to top](#top)

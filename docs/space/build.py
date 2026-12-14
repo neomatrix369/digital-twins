@@ -133,7 +133,7 @@ page = f"""<!doctype html>
 <a href="#scores">Runs</a><a href="#compare">Results</a><a href="#scene-section">Replay</a>
 <a href="#cards">Cards</a><a href="#reproduce">Reproduce</a><a href="#team">Team</a></div></nav>
 <div class="hero"><header><div>
-<div class="label"><a href="https://www.aiengine.build/reality-check-hack">AI Engine / Reality Check</a> · London 2026</div>
+<div class="label"><a href="https://www.aiengine.build/reality-check-hack">AI Engine / Reality Check</a> · London 2026 · <a href="https://luma.com/aiengine-r88j?tk=zm90O5">Luma</a></div>
 <h1>Bolt <span>Logic</span></h1><p class="question">{question}</p>{html(answer)}<div class="finding">{html(result)}{html(caveat)}</div>{html(links)}
 </div>{read("panel.html")}</header></div><main>"""
 for anchor, section in zip(ids, sections):
