@@ -1,0 +1,5618 @@
+[
+ {
+  "name": "h01_m16_to_bore__s0",
+  "instruction": "Put the bolt in its matching hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h01_m16_to_bore__s1",
+  "instruction": "Insert the bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P4\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h01_m16_to_bore__s2",
+  "instruction": "Insert the bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h01_m16_to_bore__s3",
+  "instruction": "Seat the bolt in the hole it fits.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [],\n  \"leave\": []\n}"
+ },
+ {
+  "name": "h01_m16_to_bore__s4",
+  "instruction": "Place the M16 bolt into the matching bore.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h01_m16_to_bore__s5",
+  "instruction": "Put the bolt in its matching hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P3\",\n    \"P4\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h02_m24_to_bore__s0",
+  "instruction": "Put the bolt into the hole it fits.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h02_m24_to_bore__s1",
+  "instruction": "Insert the bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P4\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h02_m24_to_bore__s2",
+  "instruction": "Insert the bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}"
+ },
+ {
+  "name": "h02_m24_to_bore__s3",
+  "instruction": "Seat the M24 bolt in its bore.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\",\n    \"P8\",\n    \"P9\",\n    \"P10\",\n    \"P11\",\n    \"P12\",\n    \"P13\",\n    \"P14\",\n    \"P15\",\n    \"P16\",\n    \"P17\",\n    \"P18\",\n    \"P19\",\n    \"P20\",\n    \"P2"
+ },
+ {
+  "name": "h02_m24_to_bore__s4",
+  "instruction": "Stand the bolt in the matching hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "clutter1",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h02_m24_to_bore__s5",
+  "instruction": "Put the bolt into the hole it fits.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P3\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "h03_m30_to_bore__s0",
+  "instruction": "Put the big bolt in its hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h03_m30_to_bore__s1",
+  "instruction": "Insert the bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P4\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h03_m30_to_bore__s2",
+  "instruction": "Insert the bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h03_m30_to_bore__s3",
+  "instruction": "Seat the M30 bolt in the matching bore.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\",\n    \"P8\",\n    \"P9\",\n    \"P10\",\n    \"P11\",\n    \"P12\",\n    \"P13\",\n    \"P14\",\n    \"P15\",\n    \"P16\",\n    \"P17\",\n    \"P18\",\n    \"P19\",\n    \"P20\",\n   "
+ },
+ {
+  "name": "h03_m30_to_bore__s4",
+  "instruction": "Place the bolt into the hole it fits.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h03_m30_to_bore__s5",
+  "instruction": "Put the big bolt in its hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h04_nut_m24_to_pocket__s0",
+  "instruction": "Put the nut in its matching hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h04_nut_m24_to_pocket__s1",
+  "instruction": "Seat the nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P4\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h04_nut_m24_to_pocket__s2",
+  "instruction": "Seat the nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h04_nut_m24_to_pocket__s3",
+  "instruction": "Place the M24 nut into the pocket it fits.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\",\n    \"P8\",\n    \"P9\",\n    \"P10\",\n    \"P11\",\n    \"P12\",\n    \"P13\",\n    \"P14\",\n    \"P15\",\n    \"P16\",\n    \"P17\",\n    \"P18\",\n    \"P19\",\n    \"P20\",\n    \"P2"
+ },
+ {
+  "name": "h04_nut_m24_to_pocket__s4",
+  "instruction": "Drop the nut into the right hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h04_nut_m24_to_pocket__s5",
+  "instruction": "Put the nut in its matching hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "h05_nut_m30_to_pocket__s0",
+  "instruction": "Put the nut in the pocket it fits.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h05_nut_m30_to_pocket__s1",
+  "instruction": "Seat the nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P3\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "h05_nut_m30_to_pocket__s2",
+  "instruction": "Seat the nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}"
+ },
+ {
+  "name": "h05_nut_m30_to_pocket__s3",
+  "instruction": "Place the M30 nut in its hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h05_nut_m30_to_pocket__s4",
+  "instruction": "Find the matching hex pocket and seat the nut there.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h05_nut_m30_to_pocket__s5",
+  "instruction": "Put the nut in the pocket it fits.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P3\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "h06_nut_m36_to_pocket__s0",
+  "instruction": "Put the large nut in its hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\",\n    \"P8\",\n    \"P9\",\n    \"P10\",\n    \"P11\",\n    \"P12\",\n    \"P13\",\n    \"P14\",\n    \"P15\",\n    \"P16\",\n    \"P17\",\n    \"P18\",\n    \"P19\",\n    \"P20\",\n    \"P2"
+ },
+ {
+  "name": "h06_nut_m36_to_pocket__s1",
+  "instruction": "Seat the nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P4\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h06_nut_m36_to_pocket__s2",
+  "instruction": "Seat the nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}"
+ },
+ {
+  "name": "h06_nut_m36_to_pocket__s3",
+  "instruction": "Place the M36 nut in the pocket that fits it.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M36\",\n      \"target\": \"H36\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h06_nut_m36_to_pocket__s4",
+  "instruction": "Drop the nut into its matching pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}"
+ },
+ {
+  "name": "h06_nut_m36_to_pocket__s5",
+  "instruction": "Put the large nut in its hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P4\",\n      \"kind\": \"nut\",\n      \"size\": \"M36\",\n      \"target\": \"H36\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h07_bolt_then_nut__s0",
+  "instruction": "First put the bolt in its hole, then the nut in its hex pocket.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h07_bolt_then_nut__s1",
+  "instruction": "Insert the bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h07_bolt_then_nut__s2",
+  "instruction": "Insert the bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "nut",
+    "bore_m24"
+   ],
+   [
+    "bolt",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "bore_m24"
+   ],
+   [
+    "bolt",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h07_bolt_then_nut__s3",
+  "instruction": "Seat the bolt in its matching hole first and then put the nut in its matching pocket.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "nut",
+    "bore_m24"
+   ],
+   [
+    "bolt",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "bore_m24"
+   ],
+   [
+    "bolt",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h07_bolt_then_nut__s4",
+  "instruction": "Seat the bolt in its matching hole first and then put the nut in its matching pocket.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h07_bolt_then_nut__s5",
+  "instruction": "Bolt into its hole first, then the nut into its pocket.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ],
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h08_nut_then_bolt__s0",
+  "instruction": "First put the nut in its hex pocket, then the bolt in its hole.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h08_nut_then_bolt__s1",
+  "instruction": "Seat the nut in the hex pocket that matches its size, then insert the bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h08_nut_then_bolt__s2",
+  "instruction": "Seat the nut in the hex pocket that matches its size, then insert the bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h08_nut_then_bolt__s3",
+  "instruction": "Start with the nut in its matching pocket, then insert the bolt in its matching hole.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h08_nut_then_bolt__s4",
+  "instruction": "Start with the nut in its matching pocket, then insert the bolt in its matching hole.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h08_nut_then_bolt__s5",
+  "instruction": "Nut into its pocket first, then the bolt into its hole.",
+  "truth": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m24"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h09_washers_to_tray__s0",
+  "instruction": "Place the two washers in the tray.",
+  "truth": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h09_washers_to_tray__s1",
+  "instruction": "Put both washers in the tray.",
+  "truth": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_washer",
+    "tray"
+   ],
+   [
+    "big_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_washer",
+    "tray"
+   ],
+   [
+    "big_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h09_washers_to_tray__s2",
+  "instruction": "Put both washers in the tray.",
+  "truth": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h09_washers_to_tray__s3",
+  "instruction": "Move every washer to the tray.",
+  "truth": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_washer",
+    "tray"
+   ],
+   [
+    "big_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_washer",
+    "tray"
+   ],
+   [
+    "big_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h09_washers_to_tray__s4",
+  "instruction": "Pick up the washers and drop them into the tray.",
+  "truth": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h09_washers_to_tray__s5",
+  "instruction": "Place the two washers in the tray.",
+  "truth": [
+   [
+    "big_washer",
+    "tray"
+   ],
+   [
+    "small_washer",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_washer",
+    "tray"
+   ],
+   [
+    "big_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_washer",
+    "tray"
+   ],
+   [
+    "big_washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\",\n    \"P4\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h10_larger_bolt_to_bore__s0",
+  "instruction": "Put the bigger bolt in its matching hole.",
+  "truth": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h10_larger_bolt_to_bore__s1",
+  "instruction": "Put the bolt nearer the tray into its matching hole.",
+  "truth": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h10_larger_bolt_to_bore__s2",
+  "instruction": "Insert the larger bolt into the hole that matches its size.",
+  "truth": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h10_larger_bolt_to_bore__s3",
+  "instruction": "Put the bigger bolt in its matching hole.",
+  "truth": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h10_larger_bolt_to_bore__s4",
+  "instruction": "Insert the larger of the two bolts into its hole.",
+  "truth": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h10_larger_bolt_to_bore__s5",
+  "instruction": "Put the bigger bolt in its matching hole.",
+  "truth": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "big_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h11_smaller_bolt_to_tray__s0",
+  "instruction": "Place the smaller of the two bolts in the tray.",
+  "truth": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h11_smaller_bolt_to_tray__s1",
+  "instruction": "Move the shorter bolt into the tray.",
+  "truth": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h11_smaller_bolt_to_tray__s2",
+  "instruction": "Put the bolt nearer the robot in the tray.",
+  "truth": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h11_smaller_bolt_to_tray__s3",
+  "instruction": "Place the smaller of the two bolts in the tray.",
+  "truth": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h11_smaller_bolt_to_tray__s4",
+  "instruction": "Pick up the small bolt and drop it in the tray.",
+  "truth": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h11_smaller_bolt_to_tray__s5",
+  "instruction": "Place the smaller of the two bolts in the tray.",
+  "truth": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h12_smaller_nut_to_pocket__s0",
+  "instruction": "Put the smaller nut in its matching pocket.",
+  "truth": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h12_smaller_nut_to_pocket__s1",
+  "instruction": "Seat the smaller nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h12_smaller_nut_to_pocket__s2",
+  "instruction": "Seat the smaller nut in the hex pocket that matches its size.",
+  "truth": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h12_smaller_nut_to_pocket__s3",
+  "instruction": "Place the little nut in the pocket it fits.",
+  "truth": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h12_smaller_nut_to_pocket__s4",
+  "instruction": "Seat the smaller of the two nuts in its hex pocket.",
+  "truth": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h12_smaller_nut_to_pocket__s5",
+  "instruction": "Put the smaller nut in its matching pocket.",
+  "truth": [
+   [
+    "small_nut",
+    "hex_m24"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "large_nut",
+    "hex_m24"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "h13_bolt_cluttered_to_tray__s0",
+  "instruction": "Pick the bolt out of the clutter and place it in the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"B16\",\n    \"B24\",\n    \"B30\",\n    \"H24\",\n    \"H30\",\n    \"H36\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h13_bolt_cluttered_to_tray__s1",
+  "instruction": "Put the bolt in the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P5\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "h13_bolt_cluttered_to_tray__s2",
+  "instruction": "Put the bolt in the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h13_bolt_cluttered_to_tray__s3",
+  "instruction": "Move the bolt to the tray and leave the nuts.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"B16\",\n    \"B24\",\n    \"B30\",\n    \"H24\",\n    \"H30\",\n    \"H36\"\n  ]\n}"
+ },
+ {
+  "name": "h13_bolt_cluttered_to_tray__s4",
+  "instruction": "Place only the bolt in the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h13_bolt_cluttered_to_tray__s5",
+  "instruction": "Pick the bolt out of the clutter and place it in the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P4\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h14_bolt_standing_in_tray__s0",
+  "instruction": "Place the bolt in the tray standing on its head.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h14_bolt_standing_in_tray__s1",
+  "instruction": "Stand the bolt upright in the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P4\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h14_bolt_standing_in_tray__s2",
+  "instruction": "Stand the bolt upright in the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h14_bolt_standing_in_tray__s3",
+  "instruction": "Put the bolt in the tray head down, upright.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\"\n  ]\n}"
+ },
+ {
+  "name": "h14_bolt_standing_in_tray__s4",
+  "instruction": "Set the bolt upright in the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h14_bolt_standing_in_tray__s5",
+  "instruction": "Place the bolt in the tray standing on its head.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "h15_washer_and_bolt_to_tray__s0",
+  "instruction": "Place the bolt and the washer in the tray.",
+  "truth": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h15_washer_and_bolt_to_tray__s1",
+  "instruction": "Put the washer and the bolt in the tray.",
+  "truth": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h15_washer_and_bolt_to_tray__s2",
+  "instruction": "Put the washer and the bolt in the tray.",
+  "truth": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h15_washer_and_bolt_to_tray__s3",
+  "instruction": "Move both parts into the tray.",
+  "truth": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h15_washer_and_bolt_to_tray__s4",
+  "instruction": "Clear the table: bolt and washer into the tray.",
+  "truth": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M24\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\",\n      \"through\": \"P2\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\",\n      \"through\": \"P2\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h15_washer_and_bolt_to_tray__s5",
+  "instruction": "Place the bolt and the washer in the tray.",
+  "truth": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "h16_swap_bolt__s0",
+  "instruction": "Insert the shorter bolt into the biggest hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h16_swap_bolt__s1",
+  "instruction": "Put the smaller bolt into the largest hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h16_swap_bolt__s2",
+  "instruction": "Put the smaller bolt into the largest hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h16_swap_bolt__s3",
+  "instruction": "Place the smaller bolt in the M30 hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h16_swap_bolt__s4",
+  "instruction": "Put the smaller bolt into the largest hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h16_swap_bolt__s5",
+  "instruction": "Put the smaller bolt into the largest hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h16_washer_over_bore__s0",
+  "instruction": "Put the washer over the M30 bore.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\",\n    \"P8\",\n    \"P9\",\n    \"P10\",\n    \"P11\",\n    \"P12\",\n    \"P13\",\n    \"P14\",\n    \"P15\",\n    \"P16\",\n    \"P17\",\n    \"P18\",\n    \"P19\",\n    \"P20\",\n   "
+ },
+ {
+  "name": "h16_washer_over_bore__s1",
+  "instruction": "Place the washer flat over the M24 hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h16_washer_over_bore__s2",
+  "instruction": "Place the washer flat over the M16 hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h16_washer_over_bore__s3",
+  "instruction": "Lay the washer on top of the M16 hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h16_washer_over_bore__s4",
+  "instruction": "Lay the washer on top of the M30 hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h16_washer_over_bore__s5",
+  "instruction": "Place the washer flat over the M24 hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m24"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h17_bolt_through_washer__s0",
+  "instruction": "Place the washer on the M30 bore and insert the bolt through the washer.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ],
+   [
+    "washer",
+    "bore_m30/through"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ],
+   [
+    "washer",
+    "bore_m30/through"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\",\n      \"through\": \"P2\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_bolt_through_washer__s1",
+  "instruction": "Put the washer over the M24 hole, then the bolt through the washer into the hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m24"
+   ],
+   [
+    "bolt",
+    "bore_m24/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24/through"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24/through"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P3\",\n    \"P4\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_bolt_through_washer__s2",
+  "instruction": "Put the washer over the M30 hole, then the bolt through the washer into the hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30/through"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30/through"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_bolt_through_washer__s3",
+  "instruction": "Seat the bolt in the M24 hole through the washer.",
+  "truth": [
+   [
+    "washer",
+    "bore_m24"
+   ],
+   [
+    "bolt",
+    "bore_m24/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_bolt_through_washer__s4",
+  "instruction": "Put the washer over the M30 hole, then the bolt through the washer into the hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P3\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\",\n      \"through\": \"P3\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_bolt_through_washer__s5",
+  "instruction": "Put the washer over the M24 hole, then the bolt through the washer into the hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m24"
+   ],
+   [
+    "bolt",
+    "bore_m24/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m16/through"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m16/through"
+   ],
+   [
+    "bolt",
+    "bore_m16/through"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\",\n      \"through\": \"P2\"\n    }\n  ],\n  \"leave\": [\n    \"P3\",\n    \"P4\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_swap_bolt_ev__s0",
+  "instruction": "Put the shorter bolt in the hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_swap_bolt_ev__s1",
+  "instruction": "Insert the smaller bolt into the hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_swap_bolt_ev__s2",
+  "instruction": "Insert the smaller bolt into the hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h17_swap_bolt_ev__s3",
+  "instruction": "Put the shorter bolt in the hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h17_swap_bolt_ev__s4",
+  "instruction": "Insert the smaller bolt into the hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h17_swap_bolt_ev__s5",
+  "instruction": "Insert the smaller bolt into the hole.",
+  "truth": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "small_bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h18_washer_on_standing_bolt__s0",
+  "instruction": "Put the washer on the bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"on P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h18_washer_on_standing_bolt__s1",
+  "instruction": "Drop the washer onto the standing bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [],\n  \"leave\": [\"P1\", \"P2\", \"P3\"]\n}\n```"
+ },
+ {
+  "name": "h18_washer_on_standing_bolt__s2",
+  "instruction": "Drop the washer onto the standing bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"on P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h18_washer_on_standing_bolt__s3",
+  "instruction": "Slide the washer over the standing bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [],\n  \"leave\": [\"P1\"]\n}"
+ },
+ {
+  "name": "h18_washer_on_standing_bolt__s4",
+  "instruction": "Slide the washer over the standing bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P3\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"on P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h18_washer_on_standing_bolt__s5",
+  "instruction": "Place the washer over the bolt so it rests on the head.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m16"
+   ],
+   [
+    "clutter0",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P1\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "h_swap_nut__s0",
+  "instruction": "Place the nut into the 51 mm hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\"\n  ]\n}"
+ },
+ {
+  "name": "h_swap_nut__s1",
+  "instruction": "Seat the nut in the hex pocket shown in the goal image.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P4\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "h_swap_nut__s2",
+  "instruction": "Seat the nut in the hex pocket shown in the goal image.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h_swap_nut__s3",
+  "instruction": "Drop the nut into the hex pocket the goal picture shows.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\",\n    \"P5\",\n    \"P6\",\n    \"P7\",\n    \"P8\",\n    \"P9\",\n    \"P10\",\n    \"P11\",\n    \"P12\",\n    \"P13\",\n    \"P14\",\n    \"P15\",\n    \"P16\",\n    \"P17\",\n    \"P18\",\n    \"P19\",\n    \"P20\",\n    \"P2"
+ },
+ {
+  "name": "h_swap_nut__s4",
+  "instruction": "Seat the nut in the hex pocket shown in the goal image.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "h_swap_nut__s5",
+  "instruction": "Seat the nut in the hex pocket shown in the goal image.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\",\n    \"P4\"\n  ]\n}"
+ },
+ {
+  "name": "x01_washer_over_bore__s0",
+  "instruction": "Lay the washer flat over its matching hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x01_washer_over_bore__s1",
+  "instruction": "Place the washer over the hole that matches its size.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P3\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x01_washer_over_bore__s2",
+  "instruction": "Place the washer over the hole that matches its size.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x01_washer_over_bore__s3",
+  "instruction": "Put the washer on top of the largest hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x01_washer_over_bore__s4",
+  "instruction": "Put the washer on top of the largest hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x01_washer_over_bore__s5",
+  "instruction": "Cover the 35 mm hole with the washer.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "x02_bolt_through_washer__s0",
+  "instruction": "Lay the washer on the 35 mm hole and stand the bolt in the hole through the washer.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x02_bolt_through_washer__s1",
+  "instruction": "Put the washer over the largest hole, then insert the bolt through the washer into that hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m16/through"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\",\n      \"through\": \"P2\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x02_bolt_through_washer__s2",
+  "instruction": "Put the washer over the largest hole, then insert the bolt through the washer into that hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m16/through"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m16/through"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M36\",\n      \"target\": \"H36\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\",\n      \"through\": \"P2\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x02_bolt_through_washer__s3",
+  "instruction": "Insert the bolt into the biggest hole through the washer.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x02_bolt_through_washer__s4",
+  "instruction": "Insert the bolt into the biggest hole through the washer.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x02_bolt_through_washer__s5",
+  "instruction": "Place the washer over bore M30 and drop the bolt through it.",
+  "truth": [
+   [
+    "washer",
+    "bore_m30"
+   ],
+   [
+    "bolt",
+    "bore_m30/through"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\",\n      \"through\": \"P1\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x03_m24_bolt_to_big_bore__s0",
+  "instruction": "Insert the M24x70 bolt into the 35 mm hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x03_m24_bolt_to_big_bore__s1",
+  "instruction": "Put the M24 bolt in the largest hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x03_m24_bolt_to_big_bore__s2",
+  "instruction": "Put the M24 bolt in the largest hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x03_m24_bolt_to_big_bore__s3",
+  "instruction": "Stand the longer bolt in the biggest hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}"
+ },
+ {
+  "name": "x03_m24_bolt_to_big_bore__s4",
+  "instruction": "Stand the longer bolt in the biggest hole.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x03_m24_bolt_to_big_bore__s5",
+  "instruction": "Place the larger bolt in the hole for M30 bolts.",
+  "truth": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x04_small_nut_big_pocket__s0",
+  "instruction": "Seat the M24 nut in the M36 pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H36\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x04_small_nut_big_pocket__s1",
+  "instruction": "Put the smaller nut in the biggest hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H36\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x04_small_nut_big_pocket__s2",
+  "instruction": "Put the smaller nut in the biggest hex pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H36\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x04_small_nut_big_pocket__s3",
+  "instruction": "Drop the little nut into the largest hex recess.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x04_small_nut_big_pocket__s4",
+  "instruction": "Drop the little nut into the largest hex recess.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x04_small_nut_big_pocket__s5",
+  "instruction": "Place the smaller nut in the 60 mm pocket.",
+  "truth": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}"
+ },
+ {
+  "name": "x05_bolt_leave_nuts__s0",
+  "instruction": "Move only the bolt into the tray; do not touch the nuts.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ],
+   [
+    "n2",
+    "tray"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ],
+   [
+    "n2",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x05_bolt_leave_nuts__s1",
+  "instruction": "Put the bolt in the tray and leave the nuts where they are.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}"
+ },
+ {
+  "name": "x05_bolt_leave_nuts__s2",
+  "instruction": "Put the bolt in the tray and leave the nuts where they are.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x05_bolt_leave_nuts__s3",
+  "instruction": "Tray the bolt. Leave both nuts alone.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x05_bolt_leave_nuts__s4",
+  "instruction": "Tray the bolt. Leave both nuts alone.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x05_bolt_leave_nuts__s5",
+  "instruction": "Everything stays except the bolt, which goes into the tray.",
+  "truth": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x06_odd_wording_nut__s0",
+  "instruction": "Return the nut to its home on the cyan block.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "nut",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": []\n}"
+ },
+ {
+  "name": "x06_odd_wording_nut__s1",
+  "instruction": "Tidy up: the hex nut belongs in its socket on the fixture.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x06_odd_wording_nut__s2",
+  "instruction": "Tidy up: the hex nut belongs in its socket on the fixture.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x06_odd_wording_nut__s3",
+  "instruction": "The nut goes where it fits.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "nut",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x06_odd_wording_nut__s4",
+  "instruction": "The nut goes where it fits.",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "nut",
+    "tray"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ],
+   [
+    "clutter0",
+    "on:nut"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P1\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x06_odd_wording_nut__s5",
+  "instruction": "Can you pop that nut into the matching six-sided recess?",
+  "truth": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "x07_washer_on_standing_bolt__s0",
+  "instruction": "Put the washer over the upright bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"on P2\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x07_washer_on_standing_bolt__s1",
+  "instruction": "Slide the washer onto the standing bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"on P3\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x07_washer_on_standing_bolt__s2",
+  "instruction": "Slide the washer onto the standing bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P2\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x07_washer_on_standing_bolt__s3",
+  "instruction": "Drop the washer on the bolt that stands on the table.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"on P2\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x07_washer_on_standing_bolt__s4",
+  "instruction": "Slide the washer onto the standing bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P2\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x07_washer_on_standing_bolt__s5",
+  "instruction": "Slide the washer onto the standing bolt.",
+  "truth": [
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "washer",
+    "tray"
+   ],
+   [
+    "bolt",
+    "tray"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "on:bolt"
+   ],
+   [
+    "bolt",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P2\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x08_all_but_bolt__s0",
+  "instruction": "Move the nut and the washer to the tray, not the bolt.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x08_all_but_bolt__s1",
+  "instruction": "Put everything except the bolt in the tray.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "hex_m36"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"nut\",\n      \"size\": \"M36\",\n      \"target\": \"H36\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "x08_all_but_bolt__s2",
+  "instruction": "Put everything except the bolt in the tray.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "x08_all_but_bolt__s3",
+  "instruction": "Clear all parts but the bolt into the tray.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P3\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x08_all_but_bolt__s4",
+  "instruction": "Put everything except the bolt in the tray.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "x08_all_but_bolt__s5",
+  "instruction": "Put everything except the bolt in the tray.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "washer",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "hex_m36"
+   ],
+   [
+    "washer",
+    "on:bolt"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P3\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\",\n      \"through\": \"P2\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\",\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "x09_washer_over_small_bore__s0",
+  "instruction": "Place the M20 washer on the 20 mm hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}"
+ },
+ {
+  "name": "x09_washer_over_small_bore__s1",
+  "instruction": "Lay the small washer over the smallest hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x09_washer_over_small_bore__s2",
+  "instruction": "Lay the small washer over the smallest hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x09_washer_over_small_bore__s3",
+  "instruction": "Cover the M16 bore with the little washer.",
+  "truth": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "big",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x09_washer_over_small_bore__s4",
+  "instruction": "Lay the small washer over the smallest hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M20\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x09_washer_over_small_bore__s5",
+  "instruction": "Lay the small washer over the smallest hole.",
+  "truth": [
+   [
+    "washer",
+    "bore_m16"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "big",
+    "bore_m16"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"B30\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x10_two_nuts_pockets__s0",
+  "instruction": "Put each nut into the pocket that fits it.",
+  "truth": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "hex_m36"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "n30",
+    "hex_m36"
+   ],
+   [
+    "n36",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "n30",
+    "hex_m36"
+   ],
+   [
+    "n36",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x10_two_nuts_pockets__s1",
+  "instruction": "Seat both nuts in their matching hex pockets.",
+  "truth": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "hex_m36"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "n30",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "on:clutter0"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P1\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x10_two_nuts_pockets__s2",
+  "instruction": "Seat both nuts in their matching hex pockets.",
+  "truth": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "hex_m36"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "n30",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "n30",
+    "hex_m36"
+   ],
+   [
+    "n36",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "vlm",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x10_two_nuts_pockets__s3",
+  "instruction": "Place the two nuts in their pockets.",
+  "truth": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "hex_m36"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "hex_m36"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x10_two_nuts_pockets__s4",
+  "instruction": "Seat both nuts in their matching hex pockets.",
+  "truth": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "hex_m36"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "n30",
+    "hex_m36"
+   ],
+   [
+    "n36",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "n30",
+    "hex_m36"
+   ],
+   [
+    "n36",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x10_two_nuts_pockets__s5",
+  "instruction": "Seat both nuts in their matching hex pockets.",
+  "truth": [
+   [
+    "n30",
+    "hex_m30"
+   ],
+   [
+    "n36",
+    "hex_m36"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "n30",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "n30",
+    "hex_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M36\",\n      \"target\": \"H36\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "x11_bolt_middle_hole__s0",
+  "instruction": "Shorter bolt to the tray, longer bolt into the M24 bore.",
+  "truth": [
+   [
+    "long",
+    "bore_m24"
+   ],
+   [
+    "short",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "long",
+    "tray"
+   ],
+   [
+    "short",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "long",
+    "tray"
+   ],
+   [
+    "short",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x11_bolt_middle_hole__s1",
+  "instruction": "Put the longer bolt in the middle hole and the shorter one in the tray.",
+  "truth": [
+   [
+    "long",
+    "bore_m24"
+   ],
+   [
+    "short",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "long",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "long",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x11_bolt_middle_hole__s2",
+  "instruction": "Put the longer bolt in the middle hole and the shorter one in the tray.",
+  "truth": [
+   [
+    "long",
+    "bore_m24"
+   ],
+   [
+    "short",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "long",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "long",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x11_bolt_middle_hole__s3",
+  "instruction": "Shorter bolt to the tray, longer bolt into the M24 bore.",
+  "truth": [
+   [
+    "long",
+    "bore_m24"
+   ],
+   [
+    "short",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "long",
+    "tray"
+   ],
+   [
+    "short",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "long",
+    "tray"
+   ],
+   [
+    "short",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x11_bolt_middle_hole__s4",
+  "instruction": "Put the longer bolt in the middle hole and the shorter one in the tray.",
+  "truth": [
+   [
+    "long",
+    "bore_m24"
+   ],
+   [
+    "short",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "long",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "long",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}"
+ },
+ {
+  "name": "x11_bolt_middle_hole__s5",
+  "instruction": "Put the longer bolt in the middle hole and the shorter one in the tray.",
+  "truth": [
+   [
+    "long",
+    "bore_m24"
+   ],
+   [
+    "short",
+    "tray"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "long",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "long",
+    "bore_m24"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"T\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}"
+ },
+ {
+  "name": "x12_nut_to_tray_bolt_to_bore__s0",
+  "instruction": "Bolt into the hole it fits; nut into the tray.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x12_nut_to_tray_bolt_to_bore__s1",
+  "instruction": "Put the nut in the tray and the bolt in its matching hole.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P3\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    }\n  ],\n  \"leave\": [\n    \"P1\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x12_nut_to_tray_bolt_to_bore__s2",
+  "instruction": "Put the nut in the tray and the bolt in its matching hole.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x12_nut_to_tray_bolt_to_bore__s3",
+  "instruction": "Bolt into the hole it fits; nut into the tray.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M24\",\n      \"target\": \"B24\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"H24\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x12_nut_to_tray_bolt_to_bore__s4",
+  "instruction": "Put the nut in the tray and the bolt in its matching hole.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": true,
+  "rule_plan": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": true,
+  "h-fallback_plan": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M24\",\n      \"target\": \"T\"\n    },\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M16\",\n      \"target\": \"B16\"\n    }\n  ],\n  \"leave\": [\n    \"P1\",\n    \"P2\"\n  ]\n}\n```"
+ },
+ {
+  "name": "x12_nut_to_tray_bolt_to_bore__s5",
+  "instruction": "Put the nut in the tray and the bolt in its matching hole.",
+  "truth": [
+   [
+    "nut",
+    "tray"
+   ],
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "rule": false,
+  "rule_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback": false,
+  "h-fallback_plan": [
+   [
+    "bolt",
+    "bore_m30"
+   ]
+  ],
+  "h-fallback_src": "rule",
+  "reply": "```json\n{\n  \"goals\": [\n    {\n      \"part\": \"P1\",\n      \"kind\": \"bolt\",\n      \"size\": \"M30\",\n      \"target\": \"B30\"\n    },\n    {\n      \"part\": \"P2\",\n      \"kind\": \"nut\",\n      \"size\": \"M30\",\n      \"target\": \"H30\"\n    },\n    {\n      \"part\": \"P3\",\n      \"kind\": \"washer\",\n      \"size\": \"M33\",\n      \"target\": \"on P1\"\n    }\n  ],\n  \"leave\": [\n    \"P3\"\n  ]\n}\n```"
+ }
+]

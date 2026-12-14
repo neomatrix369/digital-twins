@@ -1,0 +1,17 @@
+run,overall,tray,fixture,h1,h2,h3,h4,tray_wins,fixture_wins,tray_precision,fixture_precision,change
+40,0.00,0,0,0,0,0,0,0,0,—,—,SmolVLA pipeline test
+103,6.88,55.08,0,0,0,0,0,2,0,100% on both successes,—,SmolVLA clean1
+124,13.00,101.24,0,0,1.86,0,0,4,0,100% on all four,—,Scripted wrist survey
+137,13.72,101.24,2.37,0,1.86,0,2.23,4,0,100% on all four,—,Partial fixture credit
+142,26.82,101.24,25.08,0,3.69,0,55.16,4,1,100% on all four,47% on the successful attempt · nut position,Hole and pocket skills
+158,26.79,101.24,24.60,0,3.69,0,55.30,4,1,100% on all four,68% · miss · miss · miss,Nut height limited precision
+179,54.42,106.08,60.86,39.19,3.69,77.23,58.84,4,3,100% on all four,About 78% on limited attempts · third missed,Wider survey and Qwen
+193,51.84,106.08,60.86,6.37,2.82,80.38,75.62,4,3,100% on all four,78.9% · 78.4% · miss · 100%,Survey and washer fixes
+215,48.23,106.08,60.86,6.39,2.82,61.11,75.62,4,3,100% on all four,78.9% · 78.4% · miss · 100%,Rebased changes
+275,51.75,106.08,60.86,6.37,2.82,79.89,75.62,4,3,100% on all four,78.9% · 78.4% · miss · 100%,Restored Qwen plan following
+310,60.60,106.08,59.50,6.39,85.79,60.93,59.69,4,3,100% on all four,64.1% · 59.6% · miss · 77.3%,Washer and insertion skills
+336,67.68,106.08,78.05,57.06,24.86,79.66,76.64,4,4,100% on all four,81.9% · 78.5% · 46.2% · 100%,Grasp recovery
+353,79.11,106.08,78.05,57.06,85.79,79.66,76.64,4,4,100% on all four,81.9% · 78.5% · 46.2% · 100%,Standing skill restored
+368,79.19,106.08,77.82,56.76,85.79,79.66,77.57,4,4,100% on all four,95.9% · 69.6% · 70.1% · 71.5%,Close-up bore measurement
+394,,106.08,61.32,57.06,85.79,79.66,76.64,4,3,100% on all four,81.9% · 94.6% · miss · 100%,Third fixture attempt missed
+407,79.40,106.08,78.24,57.28,85.79,79.66,77.85,4,4,100% on first attempt · remaining values unavailable,63–72% on three attempts · M16 bolt position. Fourth value unavailable,Recheck parts and push bolts off the rim
