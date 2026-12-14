@@ -69,13 +69,21 @@ At [AI Engine’s Reality Check](https://www.aiengine.build/reality-check-hack) 
 
 **Why keep rules at all?** The model often found the right part and guessed the wrong hole size. We could measure the part and look for a change in the goal image. That left the model a narrower job.
 
+### Why we switched from imitation to measurement
+
+We fine-tuned SmolVLA on the organisers’ demonstrations and our own simulated examples. When we reviewed the real demonstrations by hand, we found eight failed attempts labelled as successes and removed them. In early tests, the gripper still came no closer than 22 cm to its target. The model struggled when parts moved away from familiar positions. Run #103 scored **6.88 points**.
+
+For the scripted policy, we measured the scene afresh on every run. We used our MuJoCo digital twin to vary the parts, poses, wording and decoys during development. The submitted controller could run without the twin. [Submission notes](#notes) · [Judged policy](https://github.com/neomatrix369/digital-twins/tree/c7a37315917e44b3728a2e7d713f9802dee35a99)
+
 ## From cameras to commands
 
 <!-- flow -->
 
 For a washer that belongs on a standing bolt, the planner must identify both pieces and name the bolt as the support. Getting “washer” right earns no credit if the plan puts it in the tray.
 
-We labelled detected parts P1, P2 and so on, and marked holes, pockets and the tray on the images. Qwen3-VL returned a list of goals. We checked the tags and part types, rejected forbidden actions such as moving a part the instruction excludes, and refined the destination using the image and measured size. Scripted skills converted the chosen plan into joint and gripper commands. The controller could look again after a missed grasp. [Planner](https://github.com/neomatrix369/digital-twins/blob/0d7e221fd090577da3b49d92df5ec2a7e4132f06/policy/scripted/vlm_planner.py) · [Control loop](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/docs/architecture.md)
+We labelled detected parts P1, P2 and so on, and marked holes, pockets and the tray on the images. When the rules drew a blank or conflicted with the goal images, Qwen3-VL-8B returned a proposed list of goals in JSON. We checked the tags and part types, rejected forbidden actions such as moving a part the instruction excludes, and refined the destination using the image and measured size. The controller used inverse kinematics to turn each target pose into joint commands.
+
+A leaning bolt needed two grasps. The arm first laid it down, then picked it up by the head. Gripper readings and close-up views helped the arm adjust its approach. After placing a part, it checked the result and retried if time allowed. [Planner](https://github.com/neomatrix369/digital-twins/blob/0d7e221fd090577da3b49d92df5ec2a7e4132f06/policy/scripted/vlm_planner.py) · [Control loop](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/docs/architecture.md)
 
 ### A clue in the goal photo
 
@@ -125,7 +133,17 @@ We rendered all 198 scene IDs again and applied the stored replies. The fresh re
 
 An early SmolVLA checkpoint ran all eight public repetitions without credited progress. Our scripted entry later scored 13.00 on run #124 and 54.42 on #179 with the Qwen snapshot available. These are interim event scores. Multiple skills and planning changes landed between runs. [Run #40](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/README.md) · [Stage 2](https://huggingface.co/digital-twins-rc/smolvla/tree/34a447255bca1f2de4d932ce1cc6bad1e3ab907d) · [Run #179](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md) · [Weights](https://huggingface.co/digital-twins-rc/scripted/tree/bf7484353490a134b9880838c606f4a98070e3ea)
 
-In a separate 432-episode simulation across seeds 0–7, the team recorded **347 → 353 completions** (80.3% → 81.7%) and six → three protective stops from integrate12 to integrate14. That bundle changed pocket placement, review retries and hole insertion together. Only aggregate results are available for that comparison. [Team log](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md)
+### How often did a complete attempt succeed?
+
+We ran 54 practice tasks with eight starting configurations each, with protective stops enforced. Our submission reports the following results for three policy versions. Each column shows how often the robot finished the task. [Submission notes](#notes)
+
+| First version | Second version | Third version |
+| --- | --- | --- |
+| 284/432 (65.7%) | 369/432 (85.4%) | 377/432 (87.3%) |
+
+That is **93 more completions** across 432 attempts. The submission gives no commit IDs for these three versions, so we cannot place them precisely among the judged runs.
+
+The repository also records a comparison across seeds 0–7 with **347 → 353 completions** (80.3% → 81.7%) and six → three protective stops from integrate12 to integrate14. That bundle changed pocket placement, review retries and hole insertion together. Only aggregate results are available for that comparison. [Team log](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md)
 
 ### Stand the bolt upright
 
@@ -133,7 +151,13 @@ For this article, we reran a single team-designed task on CPU without model weig
 
 We compared the code from #179 with the later main branch, which includes changes after #407. Four familiar scenes tell us little about new layouts. [Task definition](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/eval/hidden_suite/h14_bolt_standing_in_tray.json) · [Earlier results](evidence/5076e84.json) · [Later results](evidence/6956e62.json)
 
+### Two changes we rolled back
+
+A shortcut sometimes classified a standing bolt as lying down. On the M24 test, successful placements fell from **8/8 to 5/8**. We dropped the shortcut. We also tried releasing bolts deeper inside the hole. That made placement less reliable, so we reverted it too. [Submission notes](#notes)
+
 ### Where we would look next
+
+Speed and bolt centring still cost us points on completed attempts. A missed part posed a different problem.
 
 We would give the wrist camera one more viewpoint when a requested part is missing. Freeze the planner, skills and time budget. Run both versions on the same unused seeds, split by clutter level. Adopt the change if it recovers missing parts and improves completions on a second fresh batch without losing existing successes or increasing stops.
 
@@ -187,12 +211,19 @@ Emilija integrated changes and led the planner and insertion work. Lily cleaned 
 
 ### Evidence notes
 
-The team presentation, *Digital Twins · Reality Check*, supplies the portraits, roles, demonstration counts and run history. We transcribed selected rows from slides 5 and 8. The event dashboard requires sign-in. Our published code and tables let you inspect the planner comparison independently. The event score covers the whole policy in simulation. We have no physical-arm result to report.
+Our hackathon submission, *Digital Twin for scripted UR12e assembly*, records the demonstration cleanup, early gripper distance, three 432-episode results, discarded changes and tool contributions. The team presentation, *Digital Twins · Reality Check*, supplies the portraits, roles, demonstration counts and run history. We transcribed selected rows from slides 5 and 8. The event dashboard requires sign-in. Our published code and tables let you inspect the planner comparison independently. The event score covers the whole policy in simulation. We have no physical-arm result to report.
 
 ## Built at Reality Check
 
-Digital Twins · London · 28–29 November 2026. Article by **Team Digital Twin** — Emilija Tashevska, Lily, Mani Sarkar and Salvina Zahir. Our team used Claude, Codex and Devin for implementation and experiments. [Team notes](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md) · [Apache 2.0 code](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/LICENSE)
+Digital Twins · London · 28–29 November 2026. Article by **Team Digital Twin** — Emilija Tashevska, Lily, Mani Sarkar and Salvina Zahir. [Team notes](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md) · [Apache 2.0 code](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/LICENSE)
 
-Thanks to [AI Engine](https://www.aiengine.build/) for organising the hack and inspiring this page’s design. We used MuJoCo for simulation, [Modal](https://modal.com/) for compute and [Hugging Face](https://huggingface.co/digital-twins-rc) for distribution. The team’s [simulation demonstrations](https://huggingface.co/datasets/digital-twins-rc/rc-sim-101-wide) supported separate learning experiments. The comparison above uses generated scenes and stored replies.
+Thanks to [AI Engine](https://www.aiengine.build/) for organising the hack and inspiring this page’s design. We built the simulation with MuJoCo 4.0.1 and used Python, NumPy and OpenCV to measure the scene. We used PyTorch, Transformers and LeRobot for the model experiments and published the [scripted policy weights on Hugging Face](https://huggingface.co/digital-twins-rc/scripted). The team’s [simulation demonstrations](https://huggingface.co/datasets/digital-twins-rc/rc-sim-101-wide) supported separate learning experiments. The comparison above uses generated scenes and stored replies.
+
+### How we used the tools
+
+- **[Modal](https://modal.com/)** ran SmolVLA training on GPUs, parallel simulation episodes on CPUs and Qwen checks on an L40S.
+- **[Cognition’s Devin](https://devin.ai/)** helped build the digital twin, practice tasks and test runner. We also used it to speed up motions and refine washer, bolt and nut handling.
+- **[OpenAI Codex](https://openai.com/codex/)** helped replay failures, refine hole and pocket locations from close-ups and fix nut grasps when shadows obscured the part.
+- **[Claude Code](https://claude.com/product/claude-code)** helped write motion skills, run tests and merge changes.
 
 [AI Engine on X](https://x.com/aiengine_hack) · [LinkedIn](https://www.linkedin.com/company/ai-engine-hackathon/) · [Event](https://www.aiengine.build/reality-check-hack) · [Event on Luma](https://luma.com/aiengine-r88j?tk=zm90O5) · [Article source](https://huggingface.co/spaces/digital-twins-rc/reality-check/tree/main) · [Back to top](#top)
