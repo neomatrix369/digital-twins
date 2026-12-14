@@ -70,6 +70,7 @@ profiles = {
                 'Hugging Face': 'https://huggingface.co/emilytashevska'},
     'Mani': {'LinkedIn': 'https://www.linkedin.com/in/mani-sarkar/',
              'GitHub': 'https://github.com/neomatrix369',
+             'GitHub Pages': 'https://neomatrix369.github.io/',
              'Hugging Face': 'https://huggingface.co/neomatrix369',
              'X': 'https://x.com/theNeomatrix369'},
     'Salvina': {'LinkedIn': 'https://www.linkedin.com/in/salvina-z-1b111b210',
