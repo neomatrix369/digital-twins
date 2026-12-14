@@ -38,7 +38,7 @@ The organisers released scores without instructions or camera views. We compared
 
 Each public task has four attempts. A pass means the robot held the required placement. The symbols show how many attempts passed, so 2/4 means halfway to a clean sweep. Precision measures the weakest required placement on a successful attempt. A fast, precise attempt can earn over 100 points. A miss can still earn partial credit.
 
-The four hidden tasks carry 75% of the total. We can compare their points between runs, but only the organisers saw the individual attempts. The [16-run record](evidence/runs.csv) combines the team presentation and judging dashboard notes. We reconstructed #394’s total from rounded task means.
+The four hidden tasks carry 75% of the total. We can compare their points between runs, but only the organisers saw the individual attempts. The [16-run record](evidence/runs.csv) combines the team presentation and judging dashboard notes. The chart on slide 6 shows 14 runs. The team’s judging records also include #137 (13.72) and #394 (77.02).
 
 | Run | Points | Change |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ The four hidden tasks carry 75% of the total. We can compare their points betwee
 | #336 | 67.68 | Grasp recovery |
 | #353 | 79.11 | Restored standing-bolt skill |
 | #368 | 79.19 | Close-up hole measurement |
-| #394 | ≈77.02 | Third fixture attempt missed |
+| #394 | 77.02 | Third fixture attempt missed |
 | #407 | 79.40 | Recheck unplaced parts and nudge bolts off the rim |
 
 [Run #407 source](https://github.com/neomatrix369/digital-twins/commit/c7a37315917e44b3728a2e7d713f9802dee35a99) · [Evidence notes](#notes)
@@ -141,7 +141,7 @@ We ran 54 practice tasks with eight starting configurations each, with protectiv
 | --- | --- | --- |
 | 284/432 (65.7%) | 369/432 (85.4%) | 377/432 (87.3%) |
 
-That is **93 more completions** across 432 attempts. The submission gives no commit IDs for these three versions, so we cannot place them precisely among the judged runs.
+The middle result means 369 successful episodes out of 432. Across the three versions, completions rose by **93**. The submission gives no commit IDs for these three versions, so we cannot place them precisely among the judged runs.
 
 The repository also records a comparison across seeds 0–7 with **347 → 353 completions** (80.3% → 81.7%) and six → three protective stops from integrate12 to integrate14. That bundle changed pocket placement, review retries and hole insertion together. Only aggregate results are available for that comparison. [Team log](https://github.com/neomatrix369/digital-twins/blob/6956e62e916b76b9c46473e619e34344b31481be/STATUS.md)
 
