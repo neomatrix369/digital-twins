@@ -1,0 +1,25 @@
+<div class="lab" id="lab" hidden>
+  <div class="labhead"><strong><span>›_</span> Run comparison</strong><span id="unit"></span></div>
+  <div class="labbody">
+    <div class="switch" role="group" aria-label="Experiment type">
+      <button data-group="event">Runs</button>
+      <button data-group="plans">Planner</button>
+      <button data-group="motion">Motion</button>
+    </div>
+    <div id="history" role="group" aria-label="Judged runs in order, with weighted points"></div>
+    <div class="choose">
+      <button id="prev" aria-label="Previous run">←</button>
+      <select id="run" aria-label="Select experiment"></select>
+      <button id="next" aria-label="Next run">→</button>
+    </div>
+    <div class="metric" aria-live="polite"><b id="number"></b><span id="rate"></span></div>
+    <div id="caption"></div>
+    <div id="tiles" role="group" aria-label="Select task for details"></div>
+    <div id="key"></div>
+    <details open id="breakdown">
+      <summary></summary>
+      <div aria-live="polite" id="explain"></div>
+    </details>
+    <a id="guide" href="#scores">Scoring and sources ↓</a>
+  </div>
+</div>
